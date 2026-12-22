@@ -76,7 +76,7 @@ export function Header() {
           )}
           {/* Обёртка, а не hidden на кнопке: у .btn в базовых классах уже есть display, и hidden бы проиграл ему по каскаду */}
           <span className="hidden sm:block">
-            <a href={`mailto:${profile.email}`} className={btnPrimarySm}>
+            <a href={profile.telegram} target="_blank" rel="noreferrer" className={btnPrimarySm}>
               Написать
               <IconArrowUpRight className="size-4" />
             </a>
@@ -117,7 +117,9 @@ export function Header() {
             })}
           </nav>
           <a
-            href={`mailto:${profile.email}`}
+            href={profile.telegram}
+            target="_blank"
+            rel="noreferrer"
             onClick={() => setOpen(false)}
             className={`${btnPrimarySm} animate-rise mt-5 h-12 w-full`}
             style={{ animationDelay: `${60 + navItems.length * 45}ms` } as CSSProperties}

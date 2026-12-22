@@ -33,7 +33,7 @@ export const profile = {
   email: "acollit9@gmail.com",
   /** Ссылки: пустая строка — блок просто не отображается в интерфейсе */
   github: "https://github.com/Acollit",
-  telegram: "", // TODO: например "https://t.me/username"
+  telegram: "https://t.me/Acollit",
   /** Публичное резюме на hh.ru — показывается кнопкой «Открыть резюме» в hero */
   resumeUrl: "https://samara.hh.ru/resume/00cbf781ff0e9c0e550039ed1f414b684c6e52",
 

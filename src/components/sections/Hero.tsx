@@ -66,9 +66,11 @@ export function Hero() {
               Смотреть проекты
               <IconArrowUpRight className="size-4" />
             </TileLink>
-            <a href={`mailto:${profile.email}`} className={btnGhost}>
-              Написать мне
-            </a>
+            {profile.telegram && (
+              <a href={profile.telegram} target="_blank" rel="noreferrer" className={btnGhost}>
+                Написать мне
+              </a>
+            )}
             {profile.resumeUrl && (
               <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className={btnGhost}>
                 Открыть резюме
