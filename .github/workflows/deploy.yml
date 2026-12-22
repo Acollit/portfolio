@@ -3,8 +3,8 @@ name: Build and deploy
 # Прод-сборка и публикация при каждом пуше в main (и вручную из вкладки Actions).
 # Сайт статический (output: "export"), поэтому собирается в out/ и раздаётся как есть.
 #  1) GitHub Pages — всегда (кастомный домен acollit.ru из public/CNAME);
-#  2) reg.ru по FTP/FTPS — если в настройках репозитория заданы секреты FTP_HOST, FTP_USER, FTP_PASSWORD
-#     (и, при необходимости, FTP_SERVER_DIR). Пока секретов нет, шаг просто пропускается.
+#  2) reg.ru по SSH/rsync — если в настройках репозитория заданы секреты SSH_HOST, SSH_USER, SSH_PRIVATE_KEY
+#     (и, при необходимости, SSH_SERVER_DIR). Пока секретов нет, шаг просто пропускается.
 on:
   push:
     branches: [main]
@@ -26,10 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Секреты reg.ru передаём через env: в if-условиях шагов secrets напрямую недоступны
-      FTP_HOST: ${{ secrets.FTP_HOST }}
-      FTP_USER: ${{ secrets.FTP_USER }}
-      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-      FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_SERVER_DIR: ${{ secrets.SSH_SERVER_DIR }}
     steps:
       - uses: actions/checkout@v7
 
@@ -57,12 +57,12 @@ jobs:
           NEXT_PUBLIC_YANDEX_VERIFICATION: ${{ vars.NEXT_PUBLIC_YANDEX_VERIFICATION }}
           NEXT_PUBLIC_GOOGLE_VERIFICATION: ${{ vars.NEXT_PUBLIC_GOOGLE_VERIFICATION }}
 
-      - name: Install lftp
-        if: env.FTP_HOST != '' && env.FTP_USER != '' && env.FTP_PASSWORD != ''
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Install rsync and OpenSSH client
+        if: env.SSH_HOST != '' && env.SSH_USER != '' && env.SSH_PRIVATE_KEY != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rsync openssh-client
 
-      - name: Deploy to reg.ru via FTP
-        if: env.FTP_HOST != '' && env.FTP_USER != '' && env.FTP_PASSWORD != ''
+      - name: Deploy to reg.ru via rsync
+        if: env.SSH_HOST != '' && env.SSH_USER != '' && env.SSH_PRIVATE_KEY != ''
         run: bash scripts/deploy-regru.sh
 
       - uses: actions/upload-pages-artifact@v5

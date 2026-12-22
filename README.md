@@ -47,7 +47,7 @@ src/
 │   └── ui/         # SectionHeading, MoreLink, иконки
 ├── data/           # весь контент сайта: profile, experience, projects, skills
 └── lib/            # site.ts (адрес сайта), seo.ts (JSON-LD, Open Graph), ui.ts (классы кнопок)
-scripts/            # deploy-regru.sh — выкладка out/ на reg.ru по FTP через lftp
+scripts/            # deploy-regru.sh — выкладка out/ на reg.ru по SSH (rsync)
 .github/workflows/  # deploy.yml — lint, typecheck, build, деплой на GitHub Pages и (опционально) на reg.ru
 public/             # CNAME (acollit.ru), .nojekyll, favicon
 ```
@@ -119,30 +119,33 @@ npm run typecheck
 1. **GitHub Pages** — всегда, через `actions/deploy-pages` (запасной вариант; кастомный домен задан
    в `public/CNAME`, `public/.nojekyll` отключает Jekyll, `trailingSlash: true` даёт совместимые
    со статикой маршруты).
-2. **reg.ru (FTP/FTPS)** — если в репозитории заданы секреты. Шаг использует `lftp` и скрипт
-   `scripts/deploy-regru.sh`: зеркалирует `out/` в каталог сайта, удаляет устаревшие файлы прошлых сборок,
-   не трогая `.well-known` и `.htaccess`. Пока секретов нет, шаг пропускается, workflow остаётся зелёным.
+2. **reg.ru (SSH/rsync)** — если в репозитории заданы секреты. Шаг `scripts/deploy-regru.sh` по SSH-ключу
+   синхронизирует `out/` с каталогом сайта, удаляет устаревшие файлы прошлых сборок, не трогая
+   `.well-known`, `.htaccess` и файлы подтверждения `yandex_*.html`. Пока секретов нет, шаг пропускается,
+   workflow остаётся зелёным.
 
 Секреты для reg.ru: **Settings → Secrets and variables → Actions → New repository secret**:
 
 | Секрет | Что указать |
 |--------|-------------|
-| `FTP_HOST` | FTP-сервер из панели reg.ru (Хостинг → FTP-доступ), обычно `serverN.hosting.reg.ru` |
-| `FTP_USER` | логин FTP-пользователя |
-| `FTP_PASSWORD` | пароль FTP-пользователя |
-| `FTP_SERVER_DIR` | необязательно; каталог сайта на сервере, по умолчанию `/www/acollit.ru/` |
+| `SSH_HOST` | сервер хостинга: `31.31.198.99` (он же `server4.hosting.reg.ru`) |
+| `SSH_USER` | логин хостинга: `u2434303` |
+| `SSH_PRIVATE_KEY` | приватный SSH-ключ ed25519 для деплоя (публичная часть добавлена в `~/.ssh/authorized_keys` на хостинге) |
+| `SSH_SERVER_DIR` | необязательно; каталог сайта, по умолчанию `/var/www/u2434303/data/www/acollit.ru/` |
 
-Где взять данные: в панели reg.ru откройте **Хостинг → FTP-доступ** (или «Доступы»); там же показан
-сервер, логин и корневая папка сайта. После добавления секретов запустите workflow вручную
-(Actions → Build and deploy → Run workflow) — сайт на reg.ru обновится вместе с `opengraph-image.png`
-и `twitter-image.png`.
+Для доступа по ключу в панели reg.ru должен быть включён **SSH-доступ**. Ключ создаётся один раз:
+`ssh-keygen -t ed25519 -C "github-actions-regru-deploy" -f deploy_key`, публичная часть
+(`deploy_key.pub`) дописывается в `~/.ssh/authorized_keys` на хостинге, приватная — в секрет
+`SSH_PRIVATE_KEY`. После изменения секретов запустите workflow вручную
+(Actions → Build and deploy → Run workflow).
 
 **Сейчас `acollit.ru` обслуживается хостингом reg.ru** (A-запись ведёт на `31.31.198.99`), поэтому
-именно FTP-выкладка обновляет живой сайт. Если когда-нибудь переключить DNS на GitHub Pages:
+именно SSH-выкладка обновляет живой сайт. Если когда-нибудь переключить DNS на GitHub Pages:
 
 | Тип | Имя | Значение |
 |-----|-----|----------|
 | A | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
 | CNAME | `www` | `acollit.github.io` |
 
-После обновления DNS — включить **Enforce HTTPS** в Settings → Pages; FTP-секреты можно удалить.
+После обновления DNS — включить **Enforce HTTPS** в Settings → Pages; SSH-секреты и ключ из
+`~/.ssh/authorized_keys` можно удалить.
