@@ -25,7 +25,9 @@
 - Клиентские переходы между страницами без перезагрузки с tile-анимацией (`TileLink` → `TileTransition`).
 - Интро с точечной матрицей (раз за сессию, можно пропустить и повторить), «живой» фон, reveal при скролле,
   инверсия карточек проектов.
-- SEO: Metadata API, `generateMetadata`, Open Graph, canonical, `sitemap.xml`, `robots.txt`.
+- SEO: Metadata API, `generateMetadata`, canonical, `sitemap.xml`, `robots.txt`, Open Graph и Twitter Card
+  с картинкой 1200×630, JSON-LD (`WebSite`, `Person`, `BreadcrumbList`, `CreativeWork`).
+- Яндекс.Метрика (счётчик `109289670`): Вебвизор, карта кликов, ecommerce в `dataLayer`, учёт SPA-переходов.
 - Тёмная тема, адаптив от 360px, видимый фокус, поддержка `prefers-reduced-motion`.
 - 404-страница, favicon, публичное резюме hh.ru.
 
@@ -34,14 +36,17 @@
 ```
 src/
 ├── app/            # layout, главная, /projects/, /experience/, /about/, /contacts/,
-│                   # кейс /projects/[slug]/, 404, sitemap.ts, robots.ts, globals.css
+│                   # кейс /projects/[slug]/, 404, sitemap.ts, robots.ts, globals.css,
+│                   # opengraph-image.png и twitter-image.png (картинки для соцсетей 1200×630)
 ├── components/
+│   ├── analytics/  # YandexMetrika — счётчик Метрики
 │   ├── fx/         # DotMatrix (интро + фон), ScrollReveal, TileTransition, TileLink, ReplayIntroButton
 │   ├── layout/     # Header, Footer
 │   ├── sections/   # Hero, Projects, Experience, Skills, About, Contact (variant: preview | page)
+│   ├── seo/        # JsonLd — вставка микроразметки
 │   └── ui/         # SectionHeading, MoreLink, иконки
 ├── data/           # весь контент сайта: profile, experience, projects, skills
-└── lib/            # site.ts (адрес сайта), ui.ts (классы кнопок)
+└── lib/            # site.ts (адрес сайта), seo.ts (JSON-LD, Open Graph), ui.ts (классы кнопок)
 .github/workflows/  # deploy.yml — lint, typecheck, build и публикация на GitHub Pages
 public/             # CNAME (acollit.ru), .nojekyll, favicon
 ```
@@ -57,8 +62,29 @@ npm run lint
 npm run typecheck
 ```
 
-`NEXT_PUBLIC_SITE_URL` задаёт публичный адрес для canonical, Open Graph, sitemap и robots.
-По умолчанию — `https://acollit.ru`; переменная нужна, только если собираете сайт для другого адреса.
+Переменные окружения (см. `.env.example`):
+
+| Переменная | Назначение | По умолчанию |
+|------------|------------|--------------|
+| `NEXT_PUBLIC_SITE_URL` | Публичный адрес для canonical, Open Graph, sitemap и robots | `https://acollit.ru` |
+| `NEXT_PUBLIC_YM_ID` | ID счётчика Яндекс.Метрики | `109289670` |
+| `NEXT_PUBLIC_YANDEX_VERIFICATION` | Мета-тег подтверждения Яндекс.Вебмастера | не выводится |
+| `NEXT_PUBLIC_GOOGLE_VERIFICATION` | Мета-тег подтверждения Google Search Console | не выводится |
+
+## SEO и метрика
+
+- **Индексация:** `robots.txt` разрешает обход и указывает `Host` и `Sitemap`; `sitemap.xml` включает главную,
+  разделы и страницы кейсов. У каждой страницы свои `title`, `description`, canonical и Open Graph.
+- **Яндекс.Вебмастер:** добавьте `https://acollit.ru/`, подтвердите владение мета-тегом — вставьте код из
+  Вебмастера в `NEXT_PUBLIC_YANDEX_VERIFICATION` (GitHub → Settings → Secrets and variables → Actions → Variables),
+  затем пересоберите сайт. Sitemap можно добавить вручную: `https://acollit.ru/sitemap.xml`.
+- **Google Search Console:** добавьте `https://acollit.ru/`, код подтверждения — в `NEXT_PUBLIC_GOOGLE_VERIFICATION`,
+  карта сайта — `https://acollit.ru/sitemap.xml`.
+- **Яндекс.Метрика:** `YandexMetrika` подключает счётчик после гидратации (`next/script`, `afterInteractive`)
+  с `ssr: true` — Метрика учитывает переходы по History API, поэтому клиентские переходы между разделами
+  считаются как просмотры. Для посетителей без JS остаётся `noscript`-пиксель.
+- **Картинки для соцсетей:** `src/app/opengraph-image.png` и `twitter-image.png` (1200×630) отдаются
+  с корректным `Content-Type: image/png`; alt-тексты — в соседних `*.alt.txt`.
 
 ## Контент
 
@@ -81,6 +107,8 @@ npm run typecheck
   лишних килобайт и полный контроль над `prefers-reduced-motion`. GSAP подключается, когда нужны таймлайны.
 - **Интро без вспышки контента:** inline-скрипт в `<head>` выставляет `data-intro="pending"` до первой
   отрисовки; при `prefers-reduced-motion` интро, плитки и reveal отключены, контент виден сразу.
+- **Микроразметка:** JSON-LD вставляется серверными компонентами (`JsonLd`): `WebSite` + `Person` в `layout`,
+  `BreadcrumbList` на внутренних страницах, `CreativeWork` на странице кейса.
 
 ## Деплой
 

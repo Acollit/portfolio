@@ -6,6 +6,9 @@ import { siteUrl } from "@/lib/site";
 import { DotMatrix } from "@/components/fx/DotMatrix";
 import { ScrollReveal } from "@/components/fx/ScrollReveal";
 import { TileTransition } from "@/components/fx/TileTransition";
+import { YandexMetrika } from "@/components/analytics/YandexMetrika";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { siteJsonLd } from "@/lib/seo";
 
 // Шрифты с поддержкой кириллицы: Manrope — основной, JetBrains Mono — метки, Playfair Display — акцентный курсив
 const manrope = Manrope({
@@ -39,6 +42,20 @@ const title = `${profile.name} — ${profile.role} · ${profile.specialization}`
  */
 const bootScript = `(function(){var d=document.documentElement;d.classList.add("js");var rm=false;try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}if(rm)d.dataset.motion="reduced";if(!rm){var seen=false;try{seen=!!sessionStorage.getItem("intro-seen")}catch(e){}if(!seen){d.dataset.intro="pending";setTimeout(function(){if(d.dataset.intro!=="pending")return;d.dataset.intro="done";try{sessionStorage.setItem("intro-seen","1")}catch(e){}},7000)}}})();`;
 
+/*
+ * Коды подтверждения владения сайтом в Яндекс.Вебмастере и Google Search Console
+ * (мета-теги verification). Задаются переменными окружения при сборке; пустые — не выводятся.
+ */
+const yandexVerification = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION?.trim();
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION?.trim();
+const verification: Metadata["verification"] =
+  yandexVerification || googleVerification
+    ? {
+        ...(yandexVerification ? { yandex: yandexVerification } : {}),
+        ...(googleVerification ? { google: googleVerification } : {}),
+      }
+    : undefined;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -47,8 +64,10 @@ export const metadata: Metadata = {
   },
   description: profile.metaDescription,
   applicationName: `${profile.name} — портфолио`,
-  authors: [{ name: profile.name }],
+  authors: [{ name: profile.name, url: siteUrl }],
   creator: profile.name,
+  publisher: profile.name,
+  category: "technology",
   keywords: [
     "Frontend-разработчик",
     "React",
@@ -62,6 +81,9 @@ export const metadata: Metadata = {
     "Tailwind CSS",
     "SPA",
     "SSR",
+    "вёрстка",
+    "веб-разработка",
+    "Самара",
     "портфолио",
   ],
   alternates: { canonical: "/" },
@@ -74,11 +96,22 @@ export const metadata: Metadata = {
     description: profile.metaDescription,
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title,
     description: profile.metaDescription,
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  ...(verification ? { verification } : {}),
 };
 
 export const viewport: Viewport = {
@@ -100,6 +133,8 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        {/* Микроразметка schema.org: WebSite + Person на всех страницах */}
+        <JsonLd data={siteJsonLd} />
       </head>
       <body className="flex min-h-full flex-col font-sans text-ink">
         {/* Фон из точек (canvas, z-0) + прелоадер интро (z-60) */}
@@ -110,6 +145,8 @@ export default function RootLayout({
           <div className="site-content relative z-10 flex flex-1 flex-col">{children}</div>
         </TileTransition>
         <ScrollReveal />
+        {/* Яндекс.Метрика: счётчик 109289670, грузится после гидратации */}
+        <YandexMetrika />
       </body>
     </html>
   );

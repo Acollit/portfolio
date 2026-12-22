@@ -5,6 +5,8 @@ import { Footer } from "@/components/layout/Footer";
 import { TileLink } from "@/components/fx/TileLink";
 import { IconArrowLeft, IconArrowUpRight, IconGithub } from "@/components/ui/icons";
 import { getProjectBySlug, projects, statusLabels, statusStyles } from "@/data/projects";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, projectJsonLd, socialMetadata } from "@/lib/seo";
 import { btnGhost, btnPrimary } from "@/lib/ui";
 
 type PageProps = {
@@ -29,12 +31,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: project.title,
     description: project.tagline,
     alternates: { canonical: `/projects/${project.slug}/` },
-    openGraph: {
-      type: "article",
-      url: `/projects/${project.slug}/`,
+    ...socialMetadata({
       title: project.title,
       description: project.tagline,
-    },
+      path: `/projects/${project.slug}/`,
+      type: "article",
+    }),
   };
 }
 
@@ -48,6 +50,15 @@ export default async function ProjectCasePage({ params }: PageProps) {
 
   return (
     <>
+      {/* Микроразметка страницы кейса: хлебные крошки и проект как CreativeWork */}
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Главная", path: "/" },
+          { name: "Проекты", path: "/projects/" },
+          { name: project.title, path: `/projects/${project.slug}/` },
+        ])}
+      />
+      <JsonLd data={projectJsonLd(project)} />
       <Header />
       <main className="flex-1">
         <article className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
