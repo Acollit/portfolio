@@ -1,100 +1,47 @@
 # Сайт-портфолио
 
-Личный сайт-портфолио Frontend-разработчика: главная страница с проектами, опытом работы, стеком
-и контактами, страницы кейсов и базовая SEO-разметка. Одновременно это **проект №1 портфолио** —
-демонстрация Next.js App Router в режиме статической генерации (SSG). Факты в контенте сверяются
-с публичным резюме на hh.ru (`profile.resumeUrl`).
+Личный сайт-портфолио Frontend-разработчика: главная с краткими версиями разделов, отдельные страницы
+проектов, опыта, «Обо мне» и контактов, страницы кейсов и SEO-разметка. Собран на Next.js 16 (App Router)
+в режиме статической генерации (SSG). Факты в контенте сверены с резюме на hh.ru.
 
-Живое демо: [acollit.ru](https://acollit.ru/) · Репозиторий: [Acollit/portfolio](https://github.com/Acollit/portfolio)
+**Демо:** [acollit.ru](https://acollit.ru/) · **Репозиторий:** [Acollit/portfolio](https://github.com/Acollit/portfolio)
 
 ## Стек
 
-- **Next.js 16** (App Router, `output: "export"`, `trailingSlash: true`) — статический экспорт в `out/`
-- **React 19** — серверные компоненты по умолчанию; `"use client"` — только у анимационного слоя и мобильного меню
+- **Next.js 16** — App Router, `output: "export"`, `trailingSlash: true`
+- **React 19** — серверные компоненты по умолчанию
 - **TypeScript** (strict)
-- **Tailwind CSS 4** — дизайн-токены в `@theme`, кастомные утилиты и keyframes в `globals.css`
-- **next/font** — Manrope, JetBrains Mono, Playfair Display (с поддержкой кириллицы)
+- **Tailwind CSS 4** — дизайн-токены в `@theme`
+- **next/font** — Manrope, JetBrains Mono, Playfair Display
 - **Анимации без библиотек** — Canvas 2D, IntersectionObserver, CSS-переходы и `@keyframes`
 
 ## Возможности
 
-- Главная: hero, полный «Стек» и краткие версии проектов, опыта, «Обо мне» и контактов со ссылками «Подробнее…».
-- Отдельные страницы разделов: `/projects/` (все проекты), `/experience/` (задачи и стек по каждому месту работы),
-  `/about/` (полный текст и принципы), `/contacts/` (почта, резюме на hh.ru, формат работы и занятость).
-- Переходы между всеми страницами — клиентские, без перезагрузки документа: `next/link` + `router.push` с tile-анимацией.
-- Hero ведёт на публичное резюме hh.ru кнопкой «Открыть резюме».
-- Страницы кейсов `/projects/[slug]/` — генерируются из `src/data/projects.ts` через `generateStaticParams`.
-- SEO: Metadata API, `generateMetadata` для кейсов, `sitemap.xml`, `robots.txt`, Open Graph, canonical.
+- Главная: hero, «Стек» и краткие версии проектов, опыта, «Обо мне» и контактов.
+- Отдельные страницы разделов: `/projects/`, `/experience/`, `/about/`, `/contacts/`.
+- Кейсы `/projects/[slug]/` генерируются из `src/data/projects.ts` через `generateStaticParams`.
+- Клиентские переходы между страницами без перезагрузки с tile-анимацией (`TileLink` → `TileTransition`).
+- Интро с точечной матрицей (раз за сессию, можно пропустить и повторить), «живой» фон, reveal при скролле,
+  инверсия карточек проектов.
+- SEO: Metadata API, `generateMetadata`, Open Graph, canonical, `sitemap.xml`, `robots.txt`.
 - Тёмная тема, адаптив от 360px, видимый фокус, поддержка `prefers-reduced-motion`.
-- 404-страница, favicon (`src/app/icon.svg`).
-- Интерактив: tile-переход между всеми страницами без перезагрузки, интро с точечной матрицей, «живой» фон, инверсия карточек.
-
-## Анимации (в духе референса Dot Matrix)
-
-Все эффекты собраны в `src/components/fx/` и `src/app/globals.css`; сторонних библиотек анимаций нет.
-
-| Где | Что происходит | Чем сделано |
-|-----|----------------|-------------|
-| Интро при первом визите за сессию | Точечная матрица: колонки слева направо (0–30%) → волна-кольцо от центра (30–70%) → из точек собирается слово **Front-end** (70–100%), затем оверлей растворяется и проявляется контент. Внизу — счётчик процентов, сверху — название фазы и кнопка «Пропустить» | `DotMatrix.tsx` (Canvas 2D, rAF), состояние в `html[data-intro]` |
-| Фон после интро | Редкая сетка точек (шаг 28px) «дышит» синусоидой; в радиусе 150px от курсора точки растут, окрашиваются в лайм и пульсируют рябью | `DotMatrix.tsx`, `drawAmbient` |
-| Hero | Строки заголовка выезжают из-под маски (`translateY(112%) → 0`, `cubic-bezier(.7,0,.2,1)`, 0,95 с) с задержкой 120 мс друг за другом; статус, описание, кнопки и факты появляются с fade-up | `.hero-line` / `.hero-line-inner`, `animate-rise` |
-| Секции при скролле | Заголовки, карточки проектов, записи «Опыта», колонки «Стека», «Обо мне» и контакты всплывают (`opacity` + `translateY(28px) → 0`, 0,9 с) при входе в зону видимости; у карточек, записей и колонок — стаггер 90–110 мс | `ScrollReveal.tsx` (IntersectionObserver) + `[data-reveal]` |
-| Стек | Лаймовые точки перед навыками «высыпаются» каскадом после появления колонки | `.skill-dot`, `--dot-delay` |
-| Карточка проекта (наведение/фокус) | Карточка инвертируется (тёмная → лаймовая), заголовок сдвигается вправо, круг со стрелкой вытягивается в пилюлю «Смотреть кейс» | `group-hover` / `group-focus-visible` в `Projects.tsx` |
-| Переход между страницами (без перезагрузки) | Экран закрывается сеткой 12×8 лаймовых плиток от точки клика (задержка ∝ расстоянию); через 860 мс клиентский роутер Next.js подменяет страницу, после чего плитки схлопываются от центра. Работает для шапки, логотипа, карточек проектов, «Подробнее…», «Все проекты» и возврата с кейса | `TileLink.tsx` → `TileTransition.tsx` (`router.push`, `usePathname`) |
-| Мобильное меню | Пункты появляются по очереди (45 мс) | `animate-rise` + `animationDelay` |
-
-**Повторить интро** можно кнопкой в подвале — она сбрасывает флаг сессии и запускает прелоадер заново.
-
-**Осознанные ограничения:**
-
-- Интро играет один раз за сессию (`sessionStorage["intro-seen"]`), чтобы не задерживать повторные заходы;
-  его можно пропустить в любой момент.
-- При `prefers-reduced-motion: reduce` интро не запускается, рисуется статичная сетка точек, плитки и
-  reveal-анимации отключены, кнопка «Повторить интро» скрыта.
-- Без JavaScript контент виден: интро и reveal включаются только после установки класса `js`/атрибутов
-  inline-скриптом, а страховочный таймер снимает `data-intro="pending"` через 7 с.
-- Анимируются только `transform`, `opacity`, `filter` и небольшой canvas; `will-change` — лишь у плиток.
+- 404-страница, favicon, публичное резюме hh.ru.
 
 ## Структура
 
 ```
 src/
-├── app/
-│   ├── layout.tsx              # шрифты, метаданные, <html>/<body>
-│   ├── page.tsx                # главная: hero, стек и краткие версии разделов
-│   ├── globals.css             # токены Tailwind 4, базовые стили, анимации
-│   ├── not-found.tsx           # 404
-│   ├── robots.ts               # robots.txt
-│   ├── sitemap.ts              # sitemap.xml
-│   ├── icon.svg                # favicon
-│   ├── projects/page.tsx       # /projects/ — все проекты
-│   ├── experience/page.tsx     # /experience/ — полный опыт работы
-│   ├── about/page.tsx          # /about/ — полный текст «Обо мне» и принципы
-│   ├── contacts/page.tsx       # /contacts/ — каналы связи и условия
-│   └── projects/[slug]/page.tsx # страница кейса (SSG)
+├── app/            # layout, главная, /projects/, /experience/, /about/, /contacts/,
+│                   # кейс /projects/[slug]/, 404, sitemap.ts, robots.ts, globals.css
 ├── components/
-│   ├── fx/                     # клиентский анимационный слой
-│   │   ├── DotMatrix.tsx       # canvas: интро-прелоадер + «дышащий» фон с рябью под курсором
-│   │   ├── ScrollReveal.tsx    # IntersectionObserver для [data-reveal]
-│   │   ├── TileTransition.tsx  # tile-переход 12×8 без перезагрузки (провайдер + оверлей)
-│   │   ├── TileLink.tsx        # ссылка, запускающая tile-переход (next/link, prefetch={false})
-│   │   └── ReplayIntroButton.tsx # кнопка «Повторить интро» в подвале
-│   ├── layout/                 # Header (клиентский: меню, активный пункт), Footer
-│   ├── sections/               # Hero, Projects, Experience, Skills, About, Contact (variant: preview | page)
-│   └── ui/                     # SectionHeading, MoreLink, иконки
-├── data/                       # ← ВЕСЬ КОНТЕНТ САЙТА
-│   ├── profile.ts              # имя, контакты, ссылка на резюме, тексты, принципы
-│   ├── experience.ts           # места работы (из резюме hh.ru)
-│   ├── projects.ts             # проекты и их кейсы
-│   └── skills.ts               # группы навыков (из резюме hh.ru)
-└── lib/
-    ├── site.ts                 # адрес сайта: NEXT_PUBLIC_SITE_URL или https://acollit.ru
-    └── ui.ts                   # общие классы кнопок
-.github/workflows/deploy.yml    # CI/CD: lint, typecheck, build и публикация на GitHub Pages
-public/
-├── CNAME                       # кастомный домен acollit.ru для GitHub Pages
-└── .nojekyll                   # отключает Jekyll, чтобы папка _next/ отдавалась как есть
+│   ├── fx/         # DotMatrix (интро + фон), ScrollReveal, TileTransition, TileLink, ReplayIntroButton
+│   ├── layout/     # Header, Footer
+│   ├── sections/   # Hero, Projects, Experience, Skills, About, Contact (variant: preview | page)
+│   └── ui/         # SectionHeading, MoreLink, иконки
+├── data/           # весь контент сайта: profile, experience, projects, skills
+└── lib/            # site.ts (адрес сайта), ui.ts (классы кнопок)
+.github/workflows/  # deploy.yml — lint, typecheck, build и публикация на GitHub Pages
+public/             # CNAME (acollit.ru), .nojekyll, favicon
 ```
 
 ## Запуск
@@ -102,104 +49,47 @@ public/
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # сборка статики в out/
-npm run preview    # локальный просмотр out/ (npx serve out)
+npm run build      # статическая сборка в out/
+npm run preview    # локальный просмотр out/
 npm run lint
 npm run typecheck
 ```
 
-Переменные окружения: `NEXT_PUBLIC_SITE_URL` задаёт публичный адрес для canonical, Open Graph, sitemap
-и robots. По умолчанию подставляется прод-домен `https://acollit.ru`; копировать `.env.example` в `.env.local`
-нужно, только если собираете сайт для другого адреса.
+`NEXT_PUBLIC_SITE_URL` задаёт публичный адрес для canonical, Open Graph, sitemap и robots.
+По умолчанию — `https://acollit.ru`; переменная нужна, только если собираете сайт для другого адреса.
 
-## Как обновлять контент
+## Контент
 
-1. **Личные данные и тексты** — `src/data/profile.ts`: имя, почта, GitHub, Telegram, ссылка на резюме,
-   заголовок hero, абзацы «Обо мне», принципы. Пустые ссылки просто не отображаются.
-   `resumeUrl` сейчас указывает на публичное резюме hh.ru; при смене ссылки обновите и подпись кнопки в `Hero.tsx`.
-2. **Опыт** — `src/data/experience.ts`: массив мест работы (компания, роль, период, задачи, стек).
-   Тексты перенесены из резюме — при обновлении резюме правьте и этот файл.
-3. **Проекты** — `src/data/projects.ts`: карточка на главной строится из любого элемента массива.
-   Чтобы у проекта появилась страница-кейс, укажите `status: "ready"` и заполните `caseStudy`.
-   Ссылки `links.demo` и `links.code` показываются кнопками на странице кейса.
-4. **Навыки** — `src/data/skills.ts`: оставляйте только то, что готовы защитить на собеседовании.
+Весь контент лежит в `src/data/` и не зашит в JSX:
+
+- `profile.ts` — имя, контакты, ссылка на резюме, тексты «Обо мне», принципы;
+- `experience.ts` — места работы: компания, роль, период, задачи, стек;
+- `projects.ts` — проекты и их кейсы (`status: "ready"` + `caseStudy` добавляют страницу кейса);
+- `skills.ts` — группы навыков.
+
+## Как это устроено
+
+- **SSG:** `output: "export"` собирает готовый HTML/CSS/JS в `out/` — сайт работает на любом статическом хостинге.
+- **Минимум клиентского JS:** `"use client"` только у `Header` и `fx/*`; контент рендерится сервером.
+- **Переходы без перезагрузки:** `TileLink` — это `next/link` с `prefetch={false}`. По клику экран закрывается
+  плитками, затем `router.push(href)` подменяет страницу, а `TileTransition` по смене `usePathname` открывает её.
+  Prefetch отключён, потому что в статике prefetch динамического `/projects/[slug]` даёт 404 на RSC-сегменты.
+- **Анимации без GSAP / Framer Motion:** эффектам сайта хватает Canvas 2D, IntersectionObserver и CSS — ноль
+  лишних килобайт и полный контроль над `prefers-reduced-motion`. GSAP подключается, когда нужны таймлайны.
+- **Интро без вспышки контента:** inline-скрипт в `<head>` выставляет `data-intro="pending"` до первой
+  отрисовки; при `prefers-reduced-motion` интро, плитки и reveal отключены, контент виден сразу.
 
 ## Деплой
 
-Прод — **GitHub Pages** с кастомным доменом [acollit.ru](https://acollit.ru/).
-Репозиторий: `https://github.com/Acollit/portfolio`, ветка `main`.
+GitHub Pages + Actions: пуш в `main` запускает `.github/workflows/deploy.yml`
+(`lint` → `typecheck` → `build` → `deploy-pages`). Кастомный домен задан в `public/CNAME`, `public/.nojekyll`
+отключает Jekyll, `trailingSlash: true` даёт совместимые со статикой маршруты.
 
-Автоматически: каждый пуш в `main` запускает workflow `.github/workflows/deploy.yml`
-(`lint` → `typecheck` → `build` → `upload-pages-artifact` → `deploy-pages`). Вручную — кнопкой
-**Run workflow** во вкладке Actions. Сборка статическая (`out/`), `NEXT_PUBLIC_SITE_URL` в workflow
-задан как `https://acollit.ru`.
-
-Что лежит в репозитории для Pages:
-
-- `public/CNAME` — кастомный домен `acollit.ru` (Next.js копирует файл в `out/CNAME`);
-- `public/.nojekyll` — отключает Jekyll-обработку, чтобы папка `_next/` отдавалась как есть;
-- `trailingSlash: true` — маршруты вида `/projects/portfolio/index.html`, совместимые со статическим хостингом.
-
-**DNS у регистратора** (сейчас домен на NS `ns1/ns2.hosting.reg.ru` и A-запись указывает на старый
-хостинг — её нужно заменить):
+DNS домена `acollit.ru`:
 
 | Тип | Имя | Значение |
 |-----|-----|----------|
 | A | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
 | CNAME | `www` | `acollit.github.io` |
 
-В настройках репозитория: **Settings → Pages** — Source «GitHub Actions», Custom domain `acollit.ru`,
-Enforce HTTPS (сертификат Let's Encrypt выпускается после того, как DNS начнёт указывать на GitHub Pages).
-Для записей AAAA (IPv6) при желании: `2606:50c0:8000::153`, `2606:50c0:8001::153`,
-`2606:50c0:8002::153`, `2606:50c0:8003::153`.
-
-Альтернативы, если понадобится другой хостинг: **Vercel** — импортировать репозиторий, framework Next.js,
-добавить `NEXT_PUBLIC_SITE_URL`; **Netlify** — build command `npm run build`, publish directory `out`.
-
-После деплоя: добавить ссылки на демо и репозиторий в `src/data/projects.ts`, обновить статус
-в `PLAN.md` в корне `pet-projects`.
-
-## Решения и компромиссы
-
-- **Почему SSG, а не SSR.** Портфолио — почти полностью статический контент. `output: "export"` даёт
-  готовый HTML, минимальный JS и деплой на любой хостинг без сервера. SSR-навыки демонстрирует
-  проект №3 (Job Board).
-- **Почему контент в `src/data`, а не в CMS.** Для трёх проектов и пары абзацев CMS — лишняя
-  инфраструктура. Типизированные файлы проще поддерживать и ревьюить; при желании источник данных
-  можно заменить на CMS, не трогая компоненты.
-- **Почему клиентских компонентов несколько.** Секции остаются серверными; `"use client"` получают
-  только `Header` (состояние меню) и изолированные компоненты `fx/*` — у них своя зона ответственности
-  и нет общих данных с контентом. Контент по-прежнему рендерится на сервере в готовый HTML.
-- **Почему переходы с плитками не перезагружают страницу.** `TileLink` — это `next/link` с `prefetch={false}`:
-  по клику он отменяет стандартный переход, проигрывает закрытие плитками и через 860 мс вызывает
-  `router.push(href)`. Next.js подменяет страницу на клиенте и обновляет `usePathname`; `TileTransition`
-  ловит смену маршрута и запускает схлопывание плиток от центра. Документ, canvas-фон, интро и история
-  браузера сохраняются. Модифицированные клики (Ctrl/Cmd, средняя кнопка) и `prefers-reduced-motion`
-  идут обычным клиентским переходом без плиток.
-- **Почему `prefetch={false}` у `TileLink`.** В Next.js 16 при статическом экспорте prefetch динамического
-  маршрута `/projects/[slug]` запрашивает служебные RSC-сегменты (`__next.projects.$d$slug.txt`), которых
-  нет в статике, — в консоли появляются 404. Отключённый prefetch убирает эти запросы; сама навигация
-  по-прежнему клиентская. Якорь `/#skills` с других страниц тоже проходит через tile-переход и после
-  подмены маршрута прокручивает к секции «Стек».
-- **Почему здесь нет GSAP / Framer Motion.** GSAP есть в резюме (сложные лендинговые анимации), но
-  эффекты этого референса воспроизводятся штатными средствами: Canvas 2D для точек,
-  IntersectionObserver для reveal, CSS-переходы и keyframes для hero, карточек и плиток. Это ноль
-  дополнительных килобайт JS, полный контроль над `prefers-reduced-motion` и отсутствие гидратации
-  ради анимаций. Библиотека подключается, когда задача действительно требует таймлайнов.
-- **Почему состояние интро — в `html[data-intro]`, а не в React.** Inline-скрипт в `<head>` выставляет
-  атрибут до первой отрисовки (подход из гайда Next.js «How to prevent flash before hydration»),
-  поэтому нет вспышки контента и скачка вёрстки; React только читает и переключает этот атрибут.
-  Проценты и название фазы обновляются напрямую в DOM из rAF-цикла, без ререндеров.
-- **Что можно улучшить.** Open Graph-картинка, переключатель тем, английская версия, реальные
-  скриншоты проектов, e2e-тест навигации (Playwright), CI с Lighthouse.
-
-## Чек-лист перед публикацией
-
-- [ ] Заполнены имя, GitHub, Telegram, резюме в `src/data/profile.ts`; ссылка `resumeUrl` актуальна.
-- [ ] `experience.ts`, `skills.ts`, «Обо мне» и принципы сверены с резюме hh.ru.
-- [x] Указан `NEXT_PUBLIC_SITE_URL` (`https://acollit.ru` по умолчанию) и добавлены ссылки на демо и код в `src/data/projects.ts`.
-- [ ] `npm run lint`, `npm run typecheck`, `npm run build` проходят без ошибок.
-- [ ] Проверены Lighthouse и отображение на 360px / 768px / 1440px.
-- [ ] Интро, tile-переход и reveal проверены в Chrome и Safari/Firefox; при `prefers-reduced-motion: reduce`
-      контент виден сразу, интро и плитки не запускаются.
-- [ ] Цвета точек и плиток совпадают с `--color-ink` / `--color-accent` (DotMatrix читает их из CSS-переменных).
+После обновления DNS — включить **Enforce HTTPS** в Settings → Pages.
