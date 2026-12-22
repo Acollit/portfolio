@@ -71,7 +71,7 @@ export function Hero() {
             </a>
             {profile.resumeUrl && (
               <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className={btnGhost}>
-                Скачать резюме
+                Открыть резюме
               </a>
             )}
           </div>

@@ -12,7 +12,7 @@ export function Skills() {
     <section id="skills" className="border-t border-line py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
-          index="02"
+          index="03"
           label="Стек"
           title="Чем работаю"
           description="Список растёт вместе с проектами: здесь только то, что готов подтвердить кодом и объяснить на собеседовании."

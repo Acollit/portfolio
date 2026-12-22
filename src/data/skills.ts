@@ -8,42 +8,44 @@ export interface SkillGroup {
   items: Skill[];
 }
 
-// TODO: оставьте только то, что готовы защитить на собеседовании и подтвердить кодом.
-// Список собран под план портфолио (PLAN.md в корне pet-projects) — сокращайте смело.
+// Список собран по резюме на hh.ru: только то, что реально использовалось в работе.
+// TODO: убирайте пункты, которые не готовы защитить на собеседовании, и добавляйте новые по мере проектов.
 export const skillGroups: SkillGroup[] = [
   {
     title: "Frontend",
     items: [
-      { name: "React 19", note: "хуки, композиция, Suspense" },
-      { name: "Next.js (App Router)", note: "RSC, SSR / SSG / ISR" },
-      { name: "TypeScript", note: "строгая типизация, дженерики" },
-      { name: "React Router", note: "SPA-маршрутизация, lazy-роуты" },
-      { name: "Redux Toolkit + RTK Query", note: "состояние и кэш API" },
-      { name: "TanStack Query", note: "серверное состояние на клиенте" },
-      { name: "Zustand", note: "локальное UI-состояние" },
-      { name: "React Hook Form + Zod", note: "формы и валидация" },
-      { name: "Tailwind CSS 4 · SCSS", note: "вёрстка, дизайн-токены" },
+      { name: "React 19", note: "хуки, кастомные хуки, композиция" },
+      { name: "Next.js (App Router)", note: "RSC, SSR / SSG, API routes" },
+      { name: "TypeScript", note: "компоненты, хуки, ответы API" },
+      { name: "JavaScript (ES6+)", note: "SPA-логика, работа с DOM" },
+      { name: "React Router", note: "SPA-маршрутизация" },
+      { name: "Context API", note: "управление состоянием" },
+      { name: "Redux Toolkit", note: "базовый уровень" },
+      { name: "GSAP", note: "анимации и сложные UI-эффекты" },
+      { name: "HTML5 · CSS3", note: "семантика, Flexbox, Grid" },
+      { name: "SCSS (BEM) · Tailwind CSS", note: "вёрстка и дизайн-токены" },
     ],
   },
   {
-    title: "Качество",
+    title: "CMS и API",
     items: [
-      { name: "Vitest + React Testing Library", note: "юнит- и компонентные тесты" },
-      { name: "Playwright", note: "e2e-сценарии" },
-      { name: "MSW", note: "моки API в тестах и демо" },
-      { name: "ESLint + Prettier", note: "единый стиль кода" },
-      { name: "Lighthouse · DevTools", note: "производительность и доступность" },
+      { name: "WordPress", note: "кастомные темы с нуля" },
+      { name: "WooCommerce", note: "интернет-магазины на WordPress" },
+      { name: "ACF Pro", note: "гибкие структуры контента" },
+      { name: "Gutenberg", note: "кастомные блоки" },
+      { name: "PHP · MySQL", note: "доработка тем и плагинов" },
+      { name: "REST API", note: "fetch / axios, загрузка и ошибки" },
+      { name: "1С-Битрикс · Joomla · MODX · OpenCart", note: "знаком с CMS" },
     ],
   },
   {
-    title: "Инструменты",
+    title: "Инструменты и качество",
     items: [
-      { name: "Git + GitHub", note: "ветки, PR, осмысленная история" },
-      { name: "GitHub Actions", note: "CI: lint → typecheck → test → build" },
-      { name: "Vite", note: "сборка SPA-проектов" },
-      { name: "Vercel · Netlify", note: "деплой и превью" },
-      { name: "Docker", note: "базовая контейнеризация" },
-      { name: "Payload CMS", note: "headless CMS на Next.js" },
+      { name: "Git", note: "контроль версий" },
+      { name: "Vite · Gulp", note: "сборка проектов" },
+      { name: "Figma", note: "работа с макетами" },
+      { name: "Vitest · Playwright", note: "базовый уровень" },
+      { name: "Core Web Vitals", note: "lazy loading, кэширование, изображения" },
     ],
   },
 ];

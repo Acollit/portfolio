@@ -9,6 +9,7 @@ import { btnPrimarySm } from "@/lib/ui";
 
 const navItems = [
   { href: "/#projects", label: "Проекты" },
+  { href: "/#experience", label: "Опыт" },
   { href: "/#skills", label: "Стек" },
   { href: "/#about", label: "Обо мне" },
   { href: "/#contact", label: "Контакты" },

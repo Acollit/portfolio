@@ -48,7 +48,7 @@ export const projects: Project[] = [
     kind: "SSG · Next.js",
     status: "ready",
     tagline:
-      "Статический сайт на Next.js App Router: страницы кейсов, SEO-метаданные и экспорт в статику. Тот сайт, который вы сейчас открыли.",
+      "Статический сайт на Next.js App Router: страницы кейсов, SEO-метаданные, экспорт в статику и анимации в духе Dot Matrix. Тот сайт, который вы сейчас открыли.",
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4"],
     // TODO: добавить ссылки после публикации репозитория и деплоя
     links: { demo: "", code: "" },

@@ -21,7 +21,7 @@ export function Contact() {
           />
 
           <div className="relative">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">04 — Контакты</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">05 — Контакты</p>
             <h2 className="mt-5 max-w-2xl text-balance text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
               Есть вакансия или задача? Давайте обсудим.
             </h2>

@@ -8,7 +8,7 @@ export function About() {
     <section id="about" className="border-t border-line py-20 sm:py-28">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <SectionHeading index="03" label="Обо мне" title="Коротко о подходе" />
+          <SectionHeading index="04" label="Обо мне" title="Коротко о подходе" />
         </div>
 
         <div className="lg:col-span-7" data-reveal style={{ "--reveal-delay": "120ms" } as CSSProperties}>
