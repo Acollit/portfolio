@@ -1,7 +1,12 @@
 // Проекты портфолио. Карточки на главной и страницы кейсов /projects/[slug]/ строятся из этого файла.
 // Статус "ready" + заполненный caseStudy = у проекта появляется страница-кейс.
+// Готовые проекты без caseStudy показывают прямые ссылки на живой сайт (demo) и репозиторий (code).
+// Коммерческие и учебные работы перенесены из публичных репозиториев GitHub (github.com/Acollit).
 
 export type ProjectStatus = "ready" | "in-progress" | "planned";
+
+/** Группа для страницы /projects/: личные пет-проекты, клиентские работы и учебные лендинги */
+export type ProjectCategory = "pet" | "client" | "study";
 
 export interface ProjectLinks {
   demo?: string;
@@ -19,9 +24,12 @@ export interface Project {
   slug: string;
   index: string;
   title: string;
-  /** Короткая пометка типа и технологии: «SPA · React», «SSR · Next.js» */
+  /** Короткая пометка типа и технологии: «SPA · React», «E-commerce · WooCommerce» */
   kind: string;
   status: ProjectStatus;
+  category: ProjectCategory;
+  /** Показывать в краткой версии на главной */
+  featured?: boolean;
   tagline: string;
   stack: string[];
   links?: ProjectLinks;
@@ -40,6 +48,15 @@ export const statusStyles: Record<ProjectStatus, string> = {
   planned: "border-line bg-surface-2 text-dim",
 };
 
+/** Порядок групп на странице /projects/ */
+export const projectCategories: { id: ProjectCategory; label: string }[] = [
+  { id: "pet", label: "Личные проекты" },
+  { id: "client", label: "Коммерческие проекты" },
+  { id: "study", label: "Учебные проекты" },
+];
+
+const GITHUB = "https://github.com/Acollit";
+
 export const projects: Project[] = [
   {
     slug: "portfolio",
@@ -47,10 +64,12 @@ export const projects: Project[] = [
     title: "Сайт-портфолио",
     kind: "SSG · Next.js",
     status: "ready",
+    category: "pet",
+    featured: true,
     tagline:
       "Статический сайт на Next.js App Router: страницы кейсов, SEO-метаданные, экспорт в статику и анимации в духе Dot Matrix. Тот сайт, который вы сейчас открыли.",
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4"],
-    links: { demo: "https://acollit.ru/", code: "https://github.com/Acollit/portfolio" },
+    links: { demo: "https://acollit.ru/", code: `${GITHUB}/portfolio` },
     caseStudy: {
       problem:
         "Нужна витрина работ, которая сама показывает уровень: быстрая загрузка, чистые метаданные, аккуратный код и структура, которую легко поддерживать и дополнять новыми кейсами.",
@@ -77,6 +96,7 @@ export const projects: Project[] = [
     title: "Панель управления заказами",
     kind: "SPA · React",
     status: "planned",
+    category: "pet",
     tagline:
       "Мини-CRM для заказов: авторизация и роли, таблицы с фильтрами в URL, CRUD-формы, дашборд с метриками и оптимистичные обновления.",
     stack: [
@@ -98,6 +118,7 @@ export const projects: Project[] = [
     title: "Job Board — поиск вакансий",
     kind: "SSR · Next.js",
     status: "planned",
+    category: "pet",
     tagline:
       "Сервис вакансий с SSR-каталогом, фильтрами в searchParams, ISR-страницами вакансий, откликами через Server Actions и кабинетом работодателя.",
     stack: [
@@ -112,6 +133,209 @@ export const projects: Project[] = [
       "Vitest",
       "Playwright",
     ],
+  },
+
+  // --- Коммерческие проекты (клиентские сайты и магазины из резюме) ---
+  {
+    slug: "stroim-vmeste",
+    index: "04",
+    title: "Строим вместе — интернет-магазин стройматериалов",
+    kind: "E-commerce · WooCommerce",
+    status: "ready",
+    category: "client",
+    featured: true,
+    tagline:
+      "Интернет-магазин стройматериалов в Иванове: витрина на Vite, кастомная тема WooCommerce, личный кабинет, B2B-сценарии и обмен товарами и заказами с 1С.",
+    stack: ["Vite 6", "HTML5", "SCSS (BEM)", "JavaScript", "WordPress", "WooCommerce", "PHP 8.3", "Docker", "MySQL 8"],
+    links: { demo: "https://stroivmeste.com", code: `${GITHUB}/Stroim-Vmeste` },
+  },
+  {
+    slug: "zoo-mir",
+    index: "05",
+    title: "ПродКонтрактИнвест — корма для животных",
+    kind: "Корпоративный сайт · Gulp",
+    status: "ready",
+    category: "client",
+    tagline:
+      "Многосекционный сайт производителя кормов для животных: каталог продукции, подбор корма, бренды, новости и информация для партнёров.",
+    stack: ["Gulp", "HTML5", "SCSS (BEM)", "JavaScript"],
+    links: { demo: "https://zoo-mir.ru", code: `${GITHUB}/ZOO-MIR` },
+  },
+  {
+    slug: "penowood-house",
+    index: "06",
+    title: "Пеновская деревообрабатывающая фабрика",
+    kind: "Корпоративный сайт · Gulp",
+    status: "ready",
+    category: "client",
+    tagline:
+      "Сайт фабрики по строительству и проектированию домов из бруса: услуги, проекты домов, производство, слайдеры, галереи и формы обратной связи.",
+    stack: ["Gulp", "HTML5", "SCSS (BEM)", "JavaScript"],
+    links: { demo: "https://house.penowood.ru", code: `${GITHUB}/Penowood-House` },
+  },
+  {
+    slug: "minoksidil",
+    index: "07",
+    title: "Minoxidillum — сайт бренда",
+    kind: "Сайт бренда · Gulp / WordPress",
+    status: "ready",
+    category: "client",
+    tagline:
+      "Сайт продукта Minoxidillum: адаптивная вёрстка и анимации на Gulp, тема и плагин для WordPress.",
+    stack: ["Gulp", "HTML5", "SCSS (BEM)", "JavaScript", "WordPress", "PHP"],
+    links: { demo: "https://minoxidillum.pro", code: `${GITHUB}/Minoksidil` },
+  },
+  {
+    slug: "lider-plus",
+    index: "08",
+    title: "Лидер Плюс — лендинг",
+    kind: "Лендинг · Gulp",
+    status: "ready",
+    category: "client",
+    tagline:
+      "Одностраничный сайт компании «Лидер Плюс»: услуги, преимущества, форма заявки, блоки оплаты и контактов, анимации при прокрутке.",
+    stack: ["Gulp", "HTML5", "SCSS (BEM)", "JavaScript"],
+    links: { demo: "https://gulp-lider-plus.vercel.app", code: `${GITHUB}/Lider-Plus` },
+  },
+  {
+    slug: "labgors",
+    index: "09",
+    title: "Лаборатория Городской Среды",
+    kind: "Корпоративный сайт · WordPress",
+    status: "ready",
+    category: "client",
+    tagline:
+      "Адаптивный сайт компании по озеленению и благоустройству: вёрстка по макету Figma на Gulp и WordPress-тема для управления контентом.",
+    stack: ["Gulp", "HTML5", "SCSS (BEM)", "JavaScript", "WordPress", "Figma"],
+    links: { demo: "https://labgors.ru", code: `${GITHUB}/Labgors.ru` },
+  },
+  {
+    slug: "sozar",
+    index: "10",
+    title: "СОЗАР — Союз зоопарков и аквариумов России",
+    kind: "Многостраничный сайт · WordPress",
+    status: "ready",
+    category: "client",
+    featured: true,
+    tagline:
+      "Сайт объединения зоопарков и аквариумов: 20 адаптивных страниц, кастомная WordPress-тема с типами записей «Программы» и «События» и Docker-окружение для разработки.",
+    stack: ["Vite 6", "HTML5", "SCSS (BEM)", "JavaScript", "WordPress", "PHP 8.3", "Docker", "MySQL 8"],
+    links: { demo: "https://sozar.org", code: `${GITHUB}/SOZAR` },
+  },
+  {
+    slug: "polirotang",
+    index: "11",
+    title: "Полиротанг — сайт и интернет-магазин",
+    kind: "E-commerce · OpenCart",
+    status: "ready",
+    category: "client",
+    featured: true,
+    tagline:
+      "Сайт производителя искусственного ротанга: 9 адаптивных страниц, кастомная тема OpenCart и модуль импорта/экспорта заказов в Excel.",
+    stack: ["Gulp 5", "HTML5", "SCSS (BEM)", "JavaScript", "OpenCart", "PHP", "PhpSpreadsheet"],
+    links: { demo: "https://polirotang.ru", code: `${GITHUB}/Polirotang` },
+  },
+  {
+    slug: "avrora-it",
+    index: "12",
+    title: "Аврора-ИТ — лендинг ЛИМС «Луч»",
+    kind: "Лендинг · Gulp",
+    status: "ready",
+    category: "client",
+    tagline:
+      "Лендинг лабораторной информационной системы «Луч»: 12 смысловых секций, слайдеры, галерея сертификатов, форма заявки с валидацией и маской телефона.",
+    stack: ["Gulp 5", "HTML5", "SCSS (BEM)", "JavaScript", "Swiper", "lightgallery", "AOS", "JustValidate"],
+    links: { demo: "https://avrora-it.ru", code: `${GITHUB}/Avrora-IT` },
+  },
+
+  // --- Учебные проекты (практика вёрстки и JavaScript, демо на GitHub Pages) ---
+  {
+    slug: "todo-app",
+    index: "13",
+    title: "Todo App",
+    kind: "Учебный проект · JavaScript",
+    status: "ready",
+    category: "study",
+    tagline: "Учебный проект на JavaScript: приложение для списка задач.",
+    stack: ["HTML", "SCSS", "JavaScript", "Gulp"],
+    links: { demo: "https://acollit.github.io/Todo-App/", code: `${GITHUB}/Todo-App` },
+  },
+  {
+    slug: "age-calculator",
+    index: "14",
+    title: "Калькулятор возраста",
+    kind: "Учебный проект · JavaScript",
+    status: "ready",
+    category: "study",
+    tagline: "Учебный проект на JavaScript: калькулятор возраста.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    links: { demo: "https://acollit.github.io/Age-Calculator/", code: `${GITHUB}/Age-Calculator` },
+  },
+  {
+    slug: "rogoschool-landing",
+    index: "15",
+    title: "Rogo School — лендинг",
+    kind: "Учебный лендинг · HTML / SCSS",
+    status: "ready",
+    category: "study",
+    tagline: "Учебный лендинг Rogo School на HTML, SCSS и JavaScript.",
+    stack: ["HTML", "SCSS", "JavaScript"],
+    links: { demo: "https://acollit.github.io/Rogoschool-Landing/", code: `${GITHUB}/Rogoschool-Landing` },
+  },
+  {
+    slug: "mntn-landing",
+    index: "16",
+    title: "MNTN — лендинг",
+    kind: "Учебный лендинг · HTML / SCSS",
+    status: "ready",
+    category: "study",
+    tagline: "Учебный лендинг MNTN на HTML, SCSS и JavaScript.",
+    stack: ["HTML", "SCSS", "JavaScript"],
+    links: { demo: "https://acollit.github.io/MNTN-Landing/", code: `${GITHUB}/MNTN-Landing` },
+  },
+  {
+    slug: "go-surf",
+    index: "17",
+    title: "Go Surf — лендинг",
+    kind: "Учебный лендинг · HTML / SCSS",
+    status: "ready",
+    category: "study",
+    tagline: "Учебный лендинг Go Surf на HTML, SCSS и JavaScript.",
+    stack: ["HTML", "SCSS", "JavaScript"],
+    links: { demo: "https://acollit.github.io/Go-surf/", code: `${GITHUB}/Go-surf` },
+  },
+  {
+    slug: "vds",
+    index: "18",
+    title: "VDS — сайт автошколы",
+    kind: "Учебный проект · HTML / JS",
+    status: "ready",
+    category: "study",
+    tagline: "Учебный проект: многостраничный сайт автошколы Driving School на HTML, CSS и JavaScript.",
+    stack: ["HTML", "CSS", "JavaScript", "PHP"],
+    links: { demo: "https://acollit.github.io/VDS/", code: `${GITHUB}/VDS` },
+  },
+  {
+    slug: "wawe-landing",
+    index: "19",
+    title: "Wawe — лендинг",
+    kind: "Учебный лендинг · HTML / SCSS",
+    status: "ready",
+    category: "study",
+    tagline: "Учебный лендинг Wawe на HTML, SCSS и JavaScript.",
+    stack: ["HTML", "SCSS", "JavaScript"],
+    links: { demo: "https://acollit.github.io/Wawe-Landing/", code: `${GITHUB}/Wawe-Landing` },
+  },
+  {
+    slug: "artbit",
+    index: "20",
+    title: "ArtBit — лендинг",
+    kind: "Учебный лендинг · HTML / SCSS",
+    status: "ready",
+    category: "study",
+    tagline: "Учебный лендинг ArtBit на HTML, SCSS и JavaScript.",
+    stack: ["HTML", "SCSS", "JavaScript"],
+    links: { demo: "https://acollit.github.io/ArtBit/", code: `${GITHUB}/ArtBit` },
   },
 ];
 
