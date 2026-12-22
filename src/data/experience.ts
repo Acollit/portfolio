@@ -1,4 +1,4 @@
-// Опыт работы и образование — перенесены из резюме на hh.ru (см. profile.resumeUrl).
+// Опыт работы — перенесён из резюме на hh.ru (см. profile.resumeUrl).
 // Даты и формулировки сверяйте с актуальным резюме, если оно меняется.
 
 export interface ExperienceItem {
@@ -9,13 +9,6 @@ export interface ExperienceItem {
   summary: string;
   highlights: string[];
   stack: string[];
-}
-
-export interface EducationItem {
-  institution: string;
-  degree: string;
-  year: string;
-  location: string;
 }
 
 export const experience: ExperienceItem[] = [
@@ -65,14 +58,5 @@ export const experience: ExperienceItem[] = [
       "Vite",
       "REST API",
     ],
-  },
-];
-
-export const education: EducationItem[] = [
-  {
-    institution: "Самарский государственный колледж сервисных технологий и дизайна",
-    degree: "Среднее специальное",
-    year: "2025",
-    location: "Самара",
   },
 ];

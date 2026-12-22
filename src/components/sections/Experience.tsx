@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { education, experience } from "@/data/experience";
+import { experience } from "@/data/experience";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 /*
@@ -60,19 +60,6 @@ export function Experience() {
             </li>
           ))}
         </ol>
-
-        <div
-          data-reveal
-          className="mt-4 flex flex-col gap-1 rounded-2xl border border-line bg-surface/40 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8"
-        >
-          <div>
-            <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-dim">Образование</p>
-            <p className="mt-1.5 text-sm text-ink">{education[0].institution}</p>
-          </div>
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
-            {education[0].degree} · {education[0].year} · {education[0].location}
-          </p>
-        </div>
       </div>
     </section>
   );
