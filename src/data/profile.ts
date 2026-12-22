@@ -21,7 +21,11 @@ export const profile = {
   name: "Acollit",
   role: "Frontend-разработчик",
   specialization: "React / Next.js",
+  city: "Самара",
   location: "Самара · удалённо / гибрид",
+  /** Условия из резюме hh.ru — показываются на странице /contacts/ */
+  workFormat: "Удалённо · гибрид · на месте работодателя",
+  employment: "Постоянная работа · подработка",
   availability: "Открыт к предложениям",
   /** Общий стаж по резюме hh.ru */
   experience: "3 года 5 месяцев",

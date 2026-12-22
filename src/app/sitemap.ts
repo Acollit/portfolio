@@ -18,6 +18,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     }));
 
+  const sectionPages: MetadataRoute.Sitemap = [
+    { path: "/projects/", priority: 0.9 },
+    { path: "/experience/", priority: 0.8 },
+    { path: "/about/", priority: 0.7 },
+    { path: "/contacts/", priority: 0.7 },
+  ].map(({ path, priority }) => ({
+    url: `${siteUrl}${path}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority,
+  }));
+
   return [
     {
       url: `${siteUrl}/`,
@@ -25,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
+    ...sectionPages,
     ...casePages,
   ];
 }

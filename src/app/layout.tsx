@@ -33,11 +33,11 @@ const title = `${profile.name} — ${profile.role} · ${profile.specialization}`
  * Inline-скрипт в <head>: выполняется до первой отрисовки и решает, что показать,
  * чтобы не было вспышки контента (см. гайд Next.js «How to prevent flash before hydration»):
  *  - data-intro="pending" — первый визит за сессию, играет интро с точечной матрицей;
- *  - data-tiles="arrive" — на страницу пришли tile-переходом, плитки раскрываются от центра;
  *  - data-motion="reduced" — у пользователя отключено движение, ничего не прячем.
  * Страховочный таймер снимает pending, даже если JS гидратации не загрузился.
+ * Tile-переход между страницами работает на клиентском роутере и в скрипте не нуждается.
  */
-const bootScript = `(function(){var d=document.documentElement;d.classList.add("js");var rm=false;try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}if(rm)d.dataset.motion="reduced";try{var nav=JSON.parse(sessionStorage.getItem("tile-nav")||"null");if(nav){sessionStorage.removeItem("tile-nav");if(!rm&&nav.to===location.pathname+location.search&&Date.now()-nav.ts<4000)d.dataset.tiles="arrive"}}catch(e){}if(!rm){var seen=false;try{seen=!!sessionStorage.getItem("intro-seen")}catch(e){}if(!seen){d.dataset.intro="pending";setTimeout(function(){if(d.dataset.intro!=="pending")return;d.dataset.intro="done";try{sessionStorage.setItem("intro-seen","1")}catch(e){}},7000)}}})();`;
+const bootScript = `(function(){var d=document.documentElement;d.classList.add("js");var rm=false;try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}if(rm)d.dataset.motion="reduced";if(!rm){var seen=false;try{seen=!!sessionStorage.getItem("intro-seen")}catch(e){}if(!seen){d.dataset.intro="pending";setTimeout(function(){if(d.dataset.intro!=="pending")return;d.dataset.intro="done";try{sessionStorage.setItem("intro-seen","1")}catch(e){}},7000)}}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -104,10 +104,12 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col font-sans text-ink">
         {/* Фон из точек (canvas, z-0) + прелоадер интро (z-60) */}
         <DotMatrix />
-        {/* Контент лежит выше canvas; при data-intro="pending" скрыт до конца интро */}
-        <div className="site-content relative z-10 flex flex-1 flex-col">{children}</div>
+        {/* Контент лежит выше canvas; при data-intro="pending" скрыт до конца интро.
+            TileTransition оборачивает контент, чтобы TileLink мог запускать плитки, и рисует оверлей (z-80) */}
+        <TileTransition>
+          <div className="site-content relative z-10 flex flex-1 flex-col">{children}</div>
+        </TileTransition>
         <ScrollReveal />
-        <TileTransition />
       </body>
     </html>
   );

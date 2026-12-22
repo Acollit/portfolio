@@ -3,10 +3,14 @@ interface SectionHeadingProps {
   label: string;
   title?: string;
   description?: string;
+  /** На отдельных страницах заголовок секции — главный на странице, поэтому h1 */
+  as?: "h1" | "h2";
 }
 
 /** Заголовок секции: номер, метка капсом, опциональные заголовок и описание. Появляется при скролле (data-reveal). */
-export function SectionHeading({ index, label, title, description }: SectionHeadingProps) {
+export function SectionHeading({ index, label, title, description, as = "h2" }: SectionHeadingProps) {
+  const Heading = as;
+
   return (
     <div className="mb-12 sm:mb-16" data-reveal>
       <div className="flex items-center gap-4">
@@ -15,9 +19,9 @@ export function SectionHeading({ index, label, title, description }: SectionHead
         <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted">{label}</span>
       </div>
       {title && (
-        <h2 className="mt-5 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+        <Heading className="mt-5 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
           {title}
-        </h2>
+        </Heading>
       )}
       {description && <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">{description}</p>}
     </div>

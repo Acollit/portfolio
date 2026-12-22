@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { projects, statusLabels, statusStyles, type Project } from "@/data/projects";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { MoreLink } from "@/components/ui/MoreLink";
+import { TileLink } from "@/components/fx/TileLink";
 import { IconArrowUpRight } from "@/components/ui/icons";
 
 /*
@@ -58,30 +60,42 @@ function ProjectInfo({ project }: { project: Project }) {
   );
 }
 
+interface ProjectsProps {
+  /** preview — краткая версия для главной (только готовые работы + ссылка), page — полный список на /projects/ */
+  variant?: "preview" | "page";
+}
+
 /** Секция «Проекты»: готовые проекты ведут на страницу кейса, запланированные показаны без ссылки. */
-export function Projects() {
+export function Projects({ variant = "preview" }: ProjectsProps) {
+  const isPage = variant === "page";
+  const list = isPage ? projects : projects.filter((project) => project.status === "ready");
+
   return (
-    <section id="projects" className="border-t border-line py-20 sm:py-28">
+    <section id="projects" className={isPage ? "py-16 sm:py-24" : "border-t border-line py-20 sm:py-28"}>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
+          as={isPage ? "h1" : "h2"}
           index="01"
           label="Проекты"
-          title="Работы, которые можно открыть и проверить"
-          description="Сейчас готов первый проект — сайт, который вы открыли. Дальше в планах панель управления заказами на React (SPA) и Job Board на Next.js (SSR): вместе они покажут оба формата работы — от клиентского состояния до серверного рендеринга."
+          title={isPage ? "Все проекты" : "Работы, которые можно открыть и проверить"}
+          description={
+            isPage
+              ? "Готовые проекты открываются страницей кейса, запланированные отмечены статусом и появятся по мере готовности."
+              : "Сейчас готов первый проект — сайт, который вы открыли. Дальше в планах панель управления заказами на React (SPA) и Job Board на Next.js (SSR)."
+          }
         />
 
         <ol className="grid gap-4">
-          {projects.map((project, index) => (
+          {list.map((project, index) => (
             <li
               key={project.slug}
               data-reveal
               style={{ "--reveal-delay": `${index * 90}ms` } as CSSProperties}
             >
               {project.status === "ready" ? (
-                // Обычный <a>, а не next/link: при статическом экспорте prefetch динамического
-                // маршрута /projects/[slug] запрашивает несуществующие RSC-сегменты и даёт 404.
-                // data-tiles включает tile-переход (см. TileTransition).
-                <a href={`/projects/${project.slug}/`} data-tiles className={readyCard}>
+                // TileLink: клиентский переход без перезагрузки + tile-анимация; prefetch отключён,
+                // чтобы статический экспорт не запрашивал несуществующие RSC-сегменты динамического маршрута
+                <TileLink href={`/projects/${project.slug}/`} className={readyCard}>
                   <ProjectInfo project={project} />
                   <div className="flex items-center justify-end lg:shrink-0">
                     <span className={pill}>
@@ -89,7 +103,7 @@ export function Projects() {
                       <IconArrowUpRight className="size-5 shrink-0" />
                     </span>
                   </div>
-                </a>
+                </TileLink>
               ) : (
                 <article className={plannedCard}>
                   <ProjectInfo project={project} />
@@ -98,6 +112,12 @@ export function Projects() {
             </li>
           ))}
         </ol>
+
+        {!isPage && (
+          <div className="mt-8">
+            <MoreLink href="/projects/">Все проекты · {projects.length}</MoreLink>
+          </div>
+        )}
       </div>
     </section>
   );

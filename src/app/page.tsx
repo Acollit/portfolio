@@ -7,6 +7,7 @@ import { Skills } from "@/components/sections/Skills";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 
+// Главная — краткие версии разделов; полные страницы: /projects/, /experience/, /about/, /contacts/
 export default function HomePage() {
   return (
     <>

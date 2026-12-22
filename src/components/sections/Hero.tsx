@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
 import { profile } from "@/data/profile";
 import { IconArrowUpRight } from "@/components/ui/icons";
+import { TileLink } from "@/components/fx/TileLink";
 import { btnGhost, btnPrimary } from "@/lib/ui";
 
 /** Первый экран: статус, крупный заголовок, описание, кнопки и краткие факты. */
@@ -62,10 +62,10 @@ export function Hero() {
             className="animate-rise flex flex-wrap gap-3 lg:col-span-6 lg:justify-end"
             style={{ animationDelay: "760ms" }}
           >
-            <Link href="/#projects" className={btnPrimary}>
+            <TileLink href="/projects/" className={btnPrimary}>
               Смотреть проекты
               <IconArrowUpRight className="size-4" />
-            </Link>
+            </TileLink>
             <a href={`mailto:${profile.email}`} className={btnGhost}>
               Написать мне
             </a>

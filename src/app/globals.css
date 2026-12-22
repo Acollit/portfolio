@@ -190,24 +190,26 @@ html.js [data-reveal].is-visible .skill-dot {
   transform: scale(1);
 }
 
-/* Прибытие на страницу: атрибут data-tiles="arrive" ставит inline-скрипт из <head> до первой отрисовки */
-html[data-tiles="arrive"] .tile-overlay {
-  visibility: visible;
-}
-
-html[data-tiles="arrive"] .tile {
-  animation: tile-out 0.45s var(--ease-swift) both;
-  animation-delay: var(--tile-delay-arrive, 0s);
-}
-
-/* Уход со страницы: оверлей монтируется по клику, плитки раскрываются от точки клика */
+/* Уход со страницы: плитки раскрываются от точки клика и закрывают экран */
 .tile-overlay.is-cover {
   visibility: visible;
+  pointer-events: auto;
 }
 
 .tile-overlay.is-cover .tile {
   animation: tile-in 0.45s var(--ease-swift) both;
   animation-delay: var(--tile-delay, 0s);
+}
+
+/* Прибытие: роутер уже подменил страницу, плитки схлопываются от центра и открывают контент */
+.tile-overlay.is-arrive {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.tile-overlay.is-arrive .tile {
+  animation: tile-out 0.45s var(--ease-swift) both;
+  animation-delay: var(--tile-delay-arrive, 0s);
 }
 
 @keyframes tile-in {

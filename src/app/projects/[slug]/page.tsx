@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { TileLink } from "@/components/fx/TileLink";
 import { IconArrowLeft, IconArrowUpRight, IconGithub } from "@/components/ui/icons";
 import { getProjectBySlug, projects, statusLabels, statusStyles } from "@/data/projects";
 import { btnGhost, btnPrimary } from "@/lib/ui";
@@ -50,16 +51,14 @@ export default async function ProjectCasePage({ params }: PageProps) {
       <Header />
       <main className="flex-1">
         <article className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-          {/* Обычная ссылка с data-tiles: возврат на главную через tile-переход (полная загрузка документа) */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- намеренная полная загрузка ради tile-перехода */}
-          <a
-            href="/#projects"
-            data-tiles
+          {/* TileLink: возврат к списку проектов клиентским переходом с tile-анимацией, без перезагрузки */}
+          <TileLink
+            href="/projects/"
             className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-muted transition-colors duration-200 hover:text-ink"
           >
             <IconArrowLeft className="size-4" />
             Все проекты
-          </a>
+          </TileLink>
 
           <header className="mt-10 border-b border-line pb-12 sm:mt-14 sm:pb-16">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-[0.18em] text-dim">
@@ -145,11 +144,10 @@ export default async function ProjectCasePage({ params }: PageProps) {
           </div>
 
           <div className="border-t border-line pt-8">
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- намеренная полная загрузка ради tile-перехода */}
-            <a href="/#projects" data-tiles className={btnGhost}>
+            <TileLink href="/projects/" className={btnGhost}>
               <IconArrowLeft className="size-4" />
               Вернуться к проектам
-            </a>
+            </TileLink>
           </div>
         </article>
       </main>

@@ -1,31 +1,30 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { profile } from "@/data/profile";
 import { IconArrowUpRight, IconClose, IconGithub, IconMenu } from "@/components/ui/icons";
+import { TileLink } from "@/components/fx/TileLink";
 import { btnPrimarySm } from "@/lib/ui";
 
 const navItems = [
-  { href: "/#projects", label: "Проекты" },
-  { href: "/#experience", label: "Опыт" },
+  { href: "/projects/", label: "Проекты" },
+  { href: "/experience/", label: "Опыт" },
   { href: "/#skills", label: "Стек" },
-  { href: "/#about", label: "Обо мне" },
-  { href: "/#contact", label: "Контакты" },
+  { href: "/about/", label: "Обо мне" },
+  { href: "/contacts/", label: "Контакты" },
 ];
 
 const iconButton =
   "grid size-10 place-items-center rounded-full border border-line bg-surface/60 text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink";
 
 const brand = "font-mono text-sm font-medium tracking-tight text-ink";
-const navLink = "text-sm text-muted transition-colors duration-200 hover:text-ink";
-const mobileLink = "border-b border-line/70 py-4 text-lg font-medium text-ink transition-colors duration-200 hover:text-accent";
+const navLink = "text-sm transition-colors duration-200";
+const mobileLink = "border-b border-line/70 py-4 text-lg font-medium transition-colors duration-200";
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const isHome = pathname === "/";
 
   // Закрытие мобильного меню по Escape
   useEffect(() => {
@@ -47,31 +46,24 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-bg/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        {isHome ? (
-          <Link href="/" className={brand}>
-            {brandContent}
-          </Link>
-        ) : (
-          // С страницы кейса возвращаемся на главную через tile-переход (data-tiles)
-          // eslint-disable-next-line @next/next/no-html-link-for-pages -- намеренная полная загрузка ради tile-перехода
-          <a href="/" data-tiles className={brand}>
-            {brandContent}
-          </a>
-        )}
+        <TileLink href="/" className={brand}>
+          {brandContent}
+        </TileLink>
 
-        <nav aria-label="Основная навигация" className="hidden items-center gap-8 md:flex">
-          {navItems.map((item) =>
-            isHome ? (
-              <Link key={item.href} href={item.href} className={navLink}>
+        <nav aria-label="Основная навигация" className="hidden items-center gap-7 md:flex">
+          {navItems.map((item) => {
+            const isActive = item.href === pathname;
+            return (
+              <TileLink
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`${navLink} ${isActive ? "text-accent" : "text-muted hover:text-ink"}`}
+              >
                 {item.label}
-              </Link>
-            ) : (
-              // С кейса на главную — обычная ссылка с плитками: ведёт на другой документ
-              <a key={item.href} href={item.href} data-tiles className={navLink}>
-                {item.label}
-              </a>
-            ),
-          )}
+              </TileLink>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -108,30 +100,21 @@ export function Header() {
           className="border-t border-line bg-bg/95 px-5 pb-6 pt-2 backdrop-blur-md md:hidden"
         >
           <nav aria-label="Мобильная навигация" className="flex flex-col">
-            {navItems.map((item, index) =>
-              isHome ? (
-                <Link
+            {navItems.map((item, index) => {
+              const isActive = item.href === pathname;
+              return (
+                <TileLink
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`${mobileLink} animate-rise`}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`${mobileLink} animate-rise ${isActive ? "text-accent" : "text-ink hover:text-accent"}`}
                   style={{ animationDelay: `${60 + index * 45}ms` }}
                 >
                   {item.label}
-                </Link>
-              ) : (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  data-tiles
-                  onClick={() => setOpen(false)}
-                  className={`${mobileLink} animate-rise`}
-                  style={{ animationDelay: `${60 + index * 45}ms` }}
-                >
-                  {item.label}
-                </a>
-              ),
-            )}
+                </TileLink>
+              );
+            })}
           </nav>
           <a
             href={`mailto:${profile.email}`}

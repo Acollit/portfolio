@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { TileLink } from "@/components/fx/TileLink";
 import { btnGhost } from "@/lib/ui";
 
 export default function NotFound() {
@@ -14,9 +14,9 @@ export default function NotFound() {
           <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
             Возможно, ссылка устарела или в адресе опечатка. Загляните в список проектов — там всё на месте.
           </p>
-          <Link href="/" className={`${btnGhost} mt-8`}>
+          <TileLink href="/" className={`${btnGhost} mt-8`}>
             На главную
-          </Link>
+          </TileLink>
         </div>
       </main>
       <Footer />

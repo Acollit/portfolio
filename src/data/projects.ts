@@ -56,12 +56,13 @@ export const projects: Project[] = [
       problem:
         "Нужна витрина работ, которая сама показывает уровень: быстрая загрузка, чистые метаданные, аккуратный код и структура, которую легко поддерживать и дополнять новыми кейсами.",
       solution:
-        "Next.js 16 с App Router и экспортом в статику. Контент лежит в типизированных файлах src/data, страницы кейсов собираются через generateStaticParams, SEO настраивается через Metadata API, sitemap и robots. Почти всё — серверные компоненты; клиентский JavaScript — только у анимационного слоя (canvas-фон, интро, tile-переход) и мобильного меню.",
+        "Next.js 16 с App Router и экспортом в статику. Контент лежит в типизированных файлах src/data, разделы вынесены на отдельные страницы (/projects/, /experience/, /about/, /contacts/) с краткими версиями на главной, страницы кейсов собираются через generateStaticParams, SEO настраивается через Metadata API, sitemap и robots. Почти всё — серверные компоненты; клиентский JavaScript — только у анимационного слоя (canvas-фон, интро, tile-переход), навигации без перезагрузки и мобильного меню.",
       result:
         "Страницы отдаются готовым HTML, JavaScript минимален, а сборка из папки out/ разворачивается на любом статическом хостинге.",
       highlights: [
         "SSG: output «export» — сборка в статику и деплой куда угодно",
-        "Маршрут /projects/[slug] через generateStaticParams и generateMetadata",
+        "Отдельные страницы разделов и маршрут /projects/[slug] через generateStaticParams и generateMetadata",
+        "Клиентские переходы без перезагрузки: next/link с prefetch={false}, router.push и tile-анимация",
         "Metadata API, Open Graph, sitemap.ts и robots.ts",
         "Серверные компоненты; «use client» — только у анимационного слоя и мобильного меню",
         "Tailwind CSS 4: дизайн-токены в @theme, без runtime-стилей",
