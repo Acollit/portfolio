@@ -4,7 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Contact } from "@/components/sections/Contact";
 
 const description =
-  "Контакты Frontend-разработчика: почта, резюме на hh.ru, формат работы и занятость. Открыт к предложениям.";
+  "Контакты Frontend-разработчика: Telegram, почта, резюме на hh.ru, формат работы и занятость. Открыт к предложениям.";
 
 export const metadata: Metadata = {
   title: "Контакты",
