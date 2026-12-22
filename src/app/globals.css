@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #090a0c;
+  --color-surface: #101216;
+  --color-surface-2: #16191e;
+  --color-line: #1f232a;
+  --color-line-strong: #383d47;
+  --color-ink: #f2f0e9;
+  --color-muted: #9da0a9;
+  --color-dim: #6c707a;
+  --color-accent: #c9f25e;
+  --color-accent-hover: #d9ff7f;
+  --color-accent-ink: #0c1300;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    background-image:
+      radial-gradient(64rem 36rem at 82% -8%, rgb(201 242 94 / 0.09), transparent 62%),
+      radial-gradient(52rem 32rem at -12% 28%, rgb(108 140 255 / 0.06), transparent 60%);
+    background-repeat: no-repeat;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/*
+ * Появление блоков при первой загрузке: opacity + translateY + blur.
+ * Анимируются только transform / opacity / filter. Задержка задаётся через animation-delay.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 0.7s var(--ease-out-soft) both;
+}
+
+/* Тонкая сетка на фоне hero, растворяется к краям */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 25%, transparent 78%);
+}
+
+/* Уважение к настройке «уменьшить движение»: анимации отключаются, конечные состояния сохраняются */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
