@@ -1,8 +1,10 @@
-name: Deploy to GitHub Pages
+name: Build and deploy
 
-# Прод-сборка и публикация на GitHub Pages при каждом пуше в main (и вручную из вкладки Actions).
+# Прод-сборка и публикация при каждом пуше в main (и вручную из вкладки Actions).
 # Сайт статический (output: "export"), поэтому собирается в out/ и раздаётся как есть.
-# Кастомный домен acollit.ru берётся из public/CNAME (он попадает в out/CNAME).
+#  1) GitHub Pages — всегда (кастомный домен acollit.ru из public/CNAME);
+#  2) reg.ru по FTP/FTPS — если в настройках репозитория заданы секреты FTP_HOST, FTP_USER, FTP_PASSWORD
+#     (и, при необходимости, FTP_SERVER_DIR). Пока секретов нет, шаг просто пропускается.
 on:
   push:
     branches: [main]
@@ -22,6 +24,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Секреты reg.ru передаём через env: в if-условиях шагов secrets напрямую недоступны
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
     steps:
       - uses: actions/checkout@v7
 
@@ -48,6 +56,14 @@ jobs:
           NEXT_PUBLIC_YM_ID: ${{ vars.NEXT_PUBLIC_YM_ID || '109289670' }}
           NEXT_PUBLIC_YANDEX_VERIFICATION: ${{ vars.NEXT_PUBLIC_YANDEX_VERIFICATION }}
           NEXT_PUBLIC_GOOGLE_VERIFICATION: ${{ vars.NEXT_PUBLIC_GOOGLE_VERIFICATION }}
+
+      - name: Install lftp
+        if: env.FTP_HOST != '' && env.FTP_USER != '' && env.FTP_PASSWORD != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Deploy to reg.ru via FTP
+        if: env.FTP_HOST != '' && env.FTP_USER != '' && env.FTP_PASSWORD != ''
+        run: bash scripts/deploy-regru.sh
 
       - uses: actions/upload-pages-artifact@v5
         with:

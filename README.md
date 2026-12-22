@@ -47,7 +47,8 @@ src/
 │   └── ui/         # SectionHeading, MoreLink, иконки
 ├── data/           # весь контент сайта: profile, experience, projects, skills
 └── lib/            # site.ts (адрес сайта), seo.ts (JSON-LD, Open Graph), ui.ts (классы кнопок)
-.github/workflows/  # deploy.yml — lint, typecheck, build и публикация на GitHub Pages
+scripts/            # deploy-regru.sh — выкладка out/ на reg.ru по FTP через lftp
+.github/workflows/  # deploy.yml — lint, typecheck, build, деплой на GitHub Pages и (опционально) на reg.ru
 public/             # CNAME (acollit.ru), .nojekyll, favicon
 ```
 
@@ -112,15 +113,36 @@ npm run typecheck
 
 ## Деплой
 
-GitHub Pages + Actions: пуш в `main` запускает `.github/workflows/deploy.yml`
-(`lint` → `typecheck` → `build` → `deploy-pages`). Кастомный домен задан в `public/CNAME`, `public/.nojekyll`
-отключает Jekyll, `trailingSlash: true` даёт совместимые со статикой маршруты.
+Пуш в `main` (или ручной запуск во вкладке Actions) запускает `.github/workflows/deploy.yml`:
+`lint` → `typecheck` → `build` → публикация. Статика из `out/` уходит в два места:
 
-DNS домена `acollit.ru`:
+1. **GitHub Pages** — всегда, через `actions/deploy-pages` (запасной вариант; кастомный домен задан
+   в `public/CNAME`, `public/.nojekyll` отключает Jekyll, `trailingSlash: true` даёт совместимые
+   со статикой маршруты).
+2. **reg.ru (FTP/FTPS)** — если в репозитории заданы секреты. Шаг использует `lftp` и скрипт
+   `scripts/deploy-regru.sh`: зеркалирует `out/` в каталог сайта, удаляет устаревшие файлы прошлых сборок,
+   не трогая `.well-known` и `.htaccess`. Пока секретов нет, шаг пропускается, workflow остаётся зелёным.
+
+Секреты для reg.ru: **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Секрет | Что указать |
+|--------|-------------|
+| `FTP_HOST` | FTP-сервер из панели reg.ru (Хостинг → FTP-доступ), обычно `serverN.hosting.reg.ru` |
+| `FTP_USER` | логин FTP-пользователя |
+| `FTP_PASSWORD` | пароль FTP-пользователя |
+| `FTP_SERVER_DIR` | необязательно; каталог сайта на сервере, по умолчанию `/www/acollit.ru/` |
+
+Где взять данные: в панели reg.ru откройте **Хостинг → FTP-доступ** (или «Доступы»); там же показан
+сервер, логин и корневая папка сайта. После добавления секретов запустите workflow вручную
+(Actions → Build and deploy → Run workflow) — сайт на reg.ru обновится вместе с `opengraph-image.png`
+и `twitter-image.png`.
+
+**Сейчас `acollit.ru` обслуживается хостингом reg.ru** (A-запись ведёт на `31.31.198.99`), поэтому
+именно FTP-выкладка обновляет живой сайт. Если когда-нибудь переключить DNS на GitHub Pages:
 
 | Тип | Имя | Значение |
 |-----|-----|----------|
 | A | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
 | CNAME | `www` | `acollit.github.io` |
 
-После обновления DNS — включить **Enforce HTTPS** в Settings → Pages.
+После обновления DNS — включить **Enforce HTTPS** в Settings → Pages; FTP-секреты можно удалить.

@@ -1,0 +1,2 @@
+# Shell-скрипты для GitHub Actions должны иметь LF даже при работе из Windows
+*.sh text eol=lf
