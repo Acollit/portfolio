@@ -11,7 +11,10 @@ export function Contact() {
   return (
     <section id="contact" className="border-t border-line py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-line bg-surface/70 px-6 py-12 sm:px-12 sm:py-16">
+        <div
+          data-reveal
+          className="relative overflow-hidden rounded-3xl border border-line bg-surface/70 px-6 py-12 sm:px-12 sm:py-16"
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-28 -top-28 size-80 rounded-full bg-accent/10 blur-3xl"

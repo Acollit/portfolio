@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { profile } from "@/data/profile";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -10,7 +11,7 @@ export function About() {
           <SectionHeading index="03" label="Обо мне" title="Коротко о подходе" />
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7" data-reveal style={{ "--reveal-delay": "120ms" } as CSSProperties}>
           <div className="space-y-5 text-base leading-relaxed text-muted sm:text-lg">
             {profile.about.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

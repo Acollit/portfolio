@@ -3,6 +3,9 @@ import { JetBrains_Mono, Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/data/profile";
 import { siteUrl } from "@/lib/site";
+import { DotMatrix } from "@/components/fx/DotMatrix";
+import { ScrollReveal } from "@/components/fx/ScrollReveal";
+import { TileTransition } from "@/components/fx/TileTransition";
 
 // Шрифты с поддержкой кириллицы: Manrope — основной, JetBrains Mono — метки, Playfair Display — акцентный курсив
 const manrope = Manrope({
@@ -25,6 +28,16 @@ const playfair = Playfair_Display({
 });
 
 const title = `${profile.name} — ${profile.role} · ${profile.specialization}`;
+
+/*
+ * Inline-скрипт в <head>: выполняется до первой отрисовки и решает, что показать,
+ * чтобы не было вспышки контента (см. гайд Next.js «How to prevent flash before hydration»):
+ *  - data-intro="pending" — первый визит за сессию, играет интро с точечной матрицей;
+ *  - data-tiles="arrive" — на страницу пришли tile-переходом, плитки раскрываются от центра;
+ *  - data-motion="reduced" — у пользователя отключено движение, ничего не прячем.
+ * Страховочный таймер снимает pending, даже если JS гидратации не загрузился.
+ */
+const bootScript = `(function(){var d=document.documentElement;d.classList.add("js");var rm=false;try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}if(rm)d.dataset.motion="reduced";try{var nav=JSON.parse(sessionStorage.getItem("tile-nav")||"null");if(nav){sessionStorage.removeItem("tile-nav");if(!rm&&nav.to===location.pathname+location.search&&Date.now()-nav.ts<4000)d.dataset.tiles="arrive"}}catch(e){}if(!rm){var seen=false;try{seen=!!sessionStorage.getItem("intro-seen")}catch(e){}if(!seen){d.dataset.intro="pending";setTimeout(function(){if(d.dataset.intro!=="pending")return;d.dataset.intro="done";try{sessionStorage.setItem("intro-seen","1")}catch(e){}},7000)}}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -68,9 +81,20 @@ export default function RootLayout({
     <html
       lang="ru"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${manrope.variable} ${jetbrainsMono.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-bg font-sans text-ink">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
+      <body className="flex min-h-full flex-col font-sans text-ink">
+        {/* Фон из точек (canvas, z-0) + прелоадер интро (z-60) */}
+        <DotMatrix />
+        {/* Контент лежит выше canvas; при data-intro="pending" скрыт до конца интро */}
+        <div className="site-content relative z-10 flex flex-1 flex-col">{children}</div>
+        <ScrollReveal />
+        <TileTransition />
+      </body>
     </html>
   );
 }

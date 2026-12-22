@@ -5,10 +5,10 @@ interface SectionHeadingProps {
   description?: string;
 }
 
-/** Заголовок секции: номер, метка капсом, опциональные заголовок и описание. */
+/** Заголовок секции: номер, метка капсом, опциональные заголовок и описание. Появляется при скролле (data-reveal). */
 export function SectionHeading({ index, label, title, description }: SectionHeadingProps) {
   return (
-    <div className="mb-12 sm:mb-16">
+    <div className="mb-12 sm:mb-16" data-reveal>
       <div className="flex items-center gap-4">
         <span className="font-mono text-xs tracking-[0.2em] text-accent">{index}</span>
         <span className="h-px w-8 bg-line" aria-hidden="true" />

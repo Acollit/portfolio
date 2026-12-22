@@ -18,20 +18,27 @@
   --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Резкий «редакционный» выезд как в референсе Dot Matrix: быстрый старт, мягкое торможение */
+  --ease-swift: cubic-bezier(0.7, 0, 0.2, 1);
 }
 
 @layer base {
+  /*
+   * Фон живёт на <html>, а <body> прозрачный: так фиксированный canvas с точечной
+   * матрицей (z-0) виден под контентом (z-10), а не прячется за заливкой body.
+   */
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
-  }
-
-  body {
     background-color: var(--color-bg);
     background-image:
       radial-gradient(64rem 36rem at 82% -8%, rgb(201 242 94 / 0.09), transparent 62%),
       radial-gradient(52rem 32rem at -12% 28%, rgb(108 140 255 / 0.06), transparent 60%);
+    background-attachment: fixed;
     background-repeat: no-repeat;
+  }
+
+  body {
     text-rendering: optimizeLegibility;
   }
 
@@ -47,14 +54,11 @@
   }
 }
 
-/*
- * Появление блоков при первой загрузке: opacity + translateY + blur.
- * Анимируются только transform / opacity / filter. Задержка задаётся через animation-delay.
- */
+/* Появление блоков: opacity + translateY + blur. Задержка задаётся через animation-delay. */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
     filter: blur(4px);
   }
   to {
@@ -68,14 +72,165 @@
   animation: rise 0.7s var(--ease-out-soft) both;
 }
 
-/* Тонкая сетка на фоне hero, растворяется к краям */
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size: 72px 72px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 25%, transparent 78%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 25%, transparent 78%);
+@layer components {
+  /* ---------- Hero: строки заголовка выезжают из-под маски ---------- */
+  .hero-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+
+  .hero-line-inner {
+    display: block;
+    animation: hero-line-up 0.95s var(--ease-swift) both;
+    animation-delay: var(--line-delay, 0ms);
+  }
+
+  /* ---------- Интро-оверлей: проценты, фаза, «Пропустить» ---------- */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.6s ease,
+      visibility 0s linear 0.6s;
+  }
+
+  /* ---------- Появление секций при скролле (класс is-visible ставит IntersectionObserver) ---------- */
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.9s var(--ease-out-soft),
+      transform 0.9s var(--ease-out-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* Маркеры списка в «Стеке» проявляются каскадом после появления колонки */
+  html.js [data-reveal] .skill-dot {
+    opacity: 0.25;
+    transform: scale(0.4);
+    transition:
+      opacity 0.35s ease,
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: calc(var(--reveal-delay, 0ms) + var(--dot-delay, 0ms));
+  }
+
+  /* ---------- Tile-переход между главной и кейсом: сетка 12×8 ---------- */
+  .tile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .tile {
+    background: var(--color-accent);
+    transform: scale(0);
+    margin: -1px;
+    will-change: transform;
+  }
+}
+
+/*
+ * Правила состояний лежат вне @layer: неслоёные стили приоритетнее утилит Tailwind
+ * (например, shorthand `animation` в .animate-rise не должен сбрасывать паузу интро).
+ */
+
+/* Пока идёт интро, контент скрыт, а входные анимации стоят на первом кадре */
+.site-content {
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+html[data-intro="pending"] .site-content {
+  opacity: 0;
+}
+
+html[data-intro="pending"] .animate-rise {
+  animation-play-state: paused !important;
+}
+
+/* Во время интро строка hero уже стоит внизу; анимация стартует в момент снятия pending */
+html[data-intro="pending"] .hero-line-inner {
+  animation: none !important;
+  transform: translateY(112%);
+}
+
+@keyframes hero-line-up {
+  from {
+    transform: translateY(112%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+html[data-intro="pending"] .intro-overlay {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+html.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html.js [data-reveal].is-visible .skill-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Прибытие на страницу: атрибут data-tiles="arrive" ставит inline-скрипт из <head> до первой отрисовки */
+html[data-tiles="arrive"] .tile-overlay {
+  visibility: visible;
+}
+
+html[data-tiles="arrive"] .tile {
+  animation: tile-out 0.45s var(--ease-swift) both;
+  animation-delay: var(--tile-delay-arrive, 0s);
+}
+
+/* Уход со страницы: оверлей монтируется по клику, плитки раскрываются от точки клика */
+.tile-overlay.is-cover {
+  visibility: visible;
+}
+
+.tile-overlay.is-cover .tile {
+  animation: tile-in 0.45s var(--ease-swift) both;
+  animation-delay: var(--tile-delay, 0s);
+}
+
+@keyframes tile-in {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes tile-out {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0);
+  }
+}
+
+/* Кнопка «Повторить интро» не нужна тем, у кого движение отключено */
+html[data-motion="reduced"] .replay-intro {
+  display: none;
 }
 
 /* Уважение к настройке «уменьшить движение»: анимации отключаются, конечные состояния сохраняются */
@@ -91,5 +246,6 @@
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

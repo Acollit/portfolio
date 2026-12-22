@@ -1,4 +1,5 @@
 import { profile } from "@/data/profile";
+import { ReplayIntroButton } from "@/components/fx/ReplayIntroButton";
 
 export function Footer() {
   return (
@@ -7,7 +8,10 @@ export function Footer() {
         <p>
           © {new Date().getFullYear()} {profile.name} · {profile.role}
         </p>
-        <p className="font-mono text-xs tracking-wide">Next.js 16 · React 19 · Tailwind CSS 4 · SSG</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <p className="font-mono text-xs tracking-wide">Next.js 16 · React 19 · Tailwind CSS 4 · SSG</p>
+          <ReplayIntroButton />
+        </div>
       </div>
     </footer>
   );
