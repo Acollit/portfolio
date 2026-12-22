@@ -50,17 +50,17 @@ export const projects: Project[] = [
     tagline:
       "Статический сайт на Next.js App Router: страницы кейсов, SEO-метаданные, экспорт в статику и анимации в духе Dot Matrix. Тот сайт, который вы сейчас открыли.",
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4"],
-    // TODO: добавить ссылки после публикации репозитория и деплоя
-    links: { demo: "", code: "" },
+    links: { demo: "https://acollit.ru/", code: "https://github.com/Acollit/portfolio" },
     caseStudy: {
       problem:
         "Нужна витрина работ, которая сама показывает уровень: быстрая загрузка, чистые метаданные, аккуратный код и структура, которую легко поддерживать и дополнять новыми кейсами.",
       solution:
         "Next.js 16 с App Router и экспортом в статику. Контент лежит в типизированных файлах src/data, разделы вынесены на отдельные страницы (/projects/, /experience/, /about/, /contacts/) с краткими версиями на главной, страницы кейсов собираются через generateStaticParams, SEO настраивается через Metadata API, sitemap и robots. Почти всё — серверные компоненты; клиентский JavaScript — только у анимационного слоя (canvas-фон, интро, tile-переход), навигации без перезагрузки и мобильного меню.",
       result:
-        "Страницы отдаются готовым HTML, JavaScript минимален, а сборка из папки out/ разворачивается на любом статическом хостинге.",
+        "Страницы отдаются готовым HTML, JavaScript минимален. Каждый пуш в main собирается и публикуется на GitHub Pages через Actions и открывается на домене acollit.ru.",
       highlights: [
-        "SSG: output «export» — сборка в статику и деплой куда угодно",
+        "SSG: output «export» — статическая сборка в out/ и деплой на GitHub Pages через Actions",
+        "Кастомный домен acollit.ru: CNAME в public/, canonical, Open Graph и sitemap на прод-адрес",
         "Отдельные страницы разделов и маршрут /projects/[slug] через generateStaticParams и generateMetadata",
         "Клиентские переходы без перезагрузки: next/link с prefetch={false}, router.push и tile-анимация",
         "Metadata API, Open Graph, sitemap.ts и robots.ts",

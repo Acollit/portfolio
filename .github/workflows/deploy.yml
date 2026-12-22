@@ -1,0 +1,62 @@
+name: Deploy to GitHub Pages
+
+# Прод-сборка и публикация на GitHub Pages при каждом пуше в main (и вручную из вкладки Actions).
+# Сайт статический (output: "export"), поэтому собирается в out/ и раздаётся как есть.
+# Кастомный домен acollit.ru берётся из public/CNAME (он попадает в out/CNAME).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Права для выкладки Pages-артефакта через OIDC
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Не запускаем два деплоя одновременно; идущий деплой не отменяем
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - uses: actions/configure-pages@v6
+
+      - name: Build static export
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://acollit.ru
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

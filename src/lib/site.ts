@@ -1,6 +1,6 @@
 /**
  * Публичный адрес сайта. Используется для canonical-ссылок, Open Graph, sitemap и robots.
- * Задаётся переменной окружения NEXT_PUBLIC_SITE_URL при сборке (см. .env.example).
- * TODO: после деплоя подставьте реальный домен.
+ * Прод-домен — https://acollit.ru; переменная NEXT_PUBLIC_SITE_URL при сборке может его переопределить
+ * (см. .env.example и .github/workflows/deploy.yml).
  */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com").replace(/\/+$/, "");
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://acollit.ru").replace(/\/+$/, "");

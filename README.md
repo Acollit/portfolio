@@ -5,7 +5,7 @@
 демонстрация Next.js App Router в режиме статической генерации (SSG). Факты в контенте сверяются
 с публичным резюме на hh.ru (`profile.resumeUrl`).
 
-Живое демо: _добавить ссылку после деплоя_
+Живое демо: [acollit.ru](https://acollit.ru/) · Репозиторий: [Acollit/portfolio](https://github.com/Acollit/portfolio)
 
 ## Стек
 
@@ -27,7 +27,7 @@
 - SEO: Metadata API, `generateMetadata` для кейсов, `sitemap.xml`, `robots.txt`, Open Graph, canonical.
 - Тёмная тема, адаптив от 360px, видимый фокус, поддержка `prefers-reduced-motion`.
 - 404-страница, favicon (`src/app/icon.svg`).
-- Интерактив: tile-переход между главной и кейсом, интро с точечной матрицей, «живой» фон, инверсия карточек.
+- Интерактив: tile-переход между всеми страницами без перезагрузки, интро с точечной матрицей, «живой» фон, инверсия карточек.
 
 ## Анимации (в духе референса Dot Matrix)
 
@@ -89,8 +89,12 @@ src/
 │   ├── projects.ts             # проекты и их кейсы
 │   └── skills.ts               # группы навыков (из резюме hh.ru)
 └── lib/
-    ├── site.ts                 # адрес сайта из NEXT_PUBLIC_SITE_URL
+    ├── site.ts                 # адрес сайта: NEXT_PUBLIC_SITE_URL или https://acollit.ru
     └── ui.ts                   # общие классы кнопок
+.github/workflows/deploy.yml    # CI/CD: lint, typecheck, build и публикация на GitHub Pages
+public/
+├── CNAME                       # кастомный домен acollit.ru для GitHub Pages
+└── .nojekyll                   # отключает Jekyll, чтобы папка _next/ отдавалась как есть
 ```
 
 ## Запуск
@@ -104,8 +108,9 @@ npm run lint
 npm run typecheck
 ```
 
-Переменные окружения: скопируйте `.env.example` в `.env.local` и укажите `NEXT_PUBLIC_SITE_URL`.
-Без переменной подставляется `https://example.com`.
+Переменные окружения: `NEXT_PUBLIC_SITE_URL` задаёт публичный адрес для canonical, Open Graph, sitemap
+и robots. По умолчанию подставляется прод-домен `https://acollit.ru`; копировать `.env.example` в `.env.local`
+нужно, только если собираете сайт для другого адреса.
 
 ## Как обновлять контент
 
@@ -121,15 +126,38 @@ npm run typecheck
 
 ## Деплой
 
-Сайт статический: после `npm run build` достаточно раздать содержимое `out/`.
+Прод — **GitHub Pages** с кастомным доменом [acollit.ru](https://acollit.ru/).
+Репозиторий: `https://github.com/Acollit/portfolio`, ветка `main`.
 
-- **Vercel** — импортировать репозиторий, framework Next.js, добавить `NEXT_PUBLIC_SITE_URL`.
-- **Netlify** — build command `npm run build`, publish directory `out`.
-- **GitHub Pages** — залить `out/` (например, через `actions/deploy-pages`); `trailingSlash: true`
-  уже даёт совместимые маршруты `.../index.html`.
+Автоматически: каждый пуш в `main` запускает workflow `.github/workflows/deploy.yml`
+(`lint` → `typecheck` → `build` → `upload-pages-artifact` → `deploy-pages`). Вручную — кнопкой
+**Run workflow** во вкладке Actions. Сборка статическая (`out/`), `NEXT_PUBLIC_SITE_URL` в workflow
+задан как `https://acollit.ru`.
 
-После деплоя: прописать реальный домен в `NEXT_PUBLIC_SITE_URL`, добавить ссылки на демо и
-репозиторий в `src/data/projects.ts`, обновить статус в `PLAN.md` в корне `pet-projects`.
+Что лежит в репозитории для Pages:
+
+- `public/CNAME` — кастомный домен `acollit.ru` (Next.js копирует файл в `out/CNAME`);
+- `public/.nojekyll` — отключает Jekyll-обработку, чтобы папка `_next/` отдавалась как есть;
+- `trailingSlash: true` — маршруты вида `/projects/portfolio/index.html`, совместимые со статическим хостингом.
+
+**DNS у регистратора** (сейчас домен на NS `ns1/ns2.hosting.reg.ru` и A-запись указывает на старый
+хостинг — её нужно заменить):
+
+| Тип | Имя | Значение |
+|-----|-----|----------|
+| A | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+| CNAME | `www` | `acollit.github.io` |
+
+В настройках репозитория: **Settings → Pages** — Source «GitHub Actions», Custom domain `acollit.ru`,
+Enforce HTTPS (сертификат Let's Encrypt выпускается после того, как DNS начнёт указывать на GitHub Pages).
+Для записей AAAA (IPv6) при желании: `2606:50c0:8000::153`, `2606:50c0:8001::153`,
+`2606:50c0:8002::153`, `2606:50c0:8003::153`.
+
+Альтернативы, если понадобится другой хостинг: **Vercel** — импортировать репозиторий, framework Next.js,
+добавить `NEXT_PUBLIC_SITE_URL`; **Netlify** — build command `npm run build`, publish directory `out`.
+
+После деплоя: добавить ссылки на демо и репозиторий в `src/data/projects.ts`, обновить статус
+в `PLAN.md` в корне `pet-projects`.
 
 ## Решения и компромиссы
 
@@ -169,7 +197,7 @@ npm run typecheck
 
 - [ ] Заполнены имя, GitHub, Telegram, резюме в `src/data/profile.ts`; ссылка `resumeUrl` актуальна.
 - [ ] `experience.ts`, `skills.ts`, «Обо мне» и принципы сверены с резюме hh.ru.
-- [ ] Указан `NEXT_PUBLIC_SITE_URL` и добавлены ссылки на демо и код в `src/data/projects.ts`.
+- [x] Указан `NEXT_PUBLIC_SITE_URL` (`https://acollit.ru` по умолчанию) и добавлены ссылки на демо и код в `src/data/projects.ts`.
 - [ ] `npm run lint`, `npm run typecheck`, `npm run build` проходят без ошибок.
 - [ ] Проверены Lighthouse и отображение на 360px / 768px / 1440px.
 - [ ] Интро, tile-переход и reveal проверены в Chrome и Safari/Firefox; при `prefers-reduced-motion: reduce`
