@@ -116,7 +116,7 @@ export const projects: Project[] = [
       "Vitest",
       "Playwright",
     ],
-    links: { demo: "https://otkliki.acollit.ru/" },
+    links: { demo: "https://otkliki.acollit.ru/", code: `${GITHUB}/job-tracker` },
     caseStudy: {
       problem:
         "При активном поиске работы десятки откликов теряются в заметках и переписках: непонятно, куда уже отправлено резюме, где ждут ответа и когда пора напомнить о себе. Нужен инструмент, которым пользуюсь сам, а не демо с выдуманными заказами.",
