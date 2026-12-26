@@ -141,10 +141,10 @@ export const projects: Project[] = [
     index: "03",
     title: "Собеседования — тренажёр Frontend-интервью",
     kind: "SSR · Next.js",
-    status: "planned",
+    status: "ready",
     category: "pet",
     tagline:
-      "База вопросов по Frontend с ответами и SEO-страницами, личный прогресс, избранное и тренировка на время; редактор вопросов с ролями и публикацией.",
+      "Публичная база вопросов по Frontend с короткими и развёрнутыми ответами, личным прогрессом, избранным, mock-тренировкой на время и редактором контента.",
     stack: [
       "Next.js 16 (App Router)",
       "React 19",
@@ -154,10 +154,30 @@ export const projects: Project[] = [
       "PostgreSQL",
       "Server Actions",
       "Zod",
+      "React Hook Form",
       "Tailwind CSS 4",
       "Vitest",
       "Playwright",
     ],
+    links: { demo: "https://interview.acollit.ru/", code: `${GITHUB}/interview` },
+    caseStudy: {
+      problem:
+        "При подготовке к Frontend-собеседованиям вопросы и ответы расползаются по заметкам и вкладкам: непонятно, что уже знаешь, что стоит повторить и сколько времени занимает ответ. Нужна публичная база с SEO-страницами вопросов и личным кабинетом, где можно отмечать прогресс и тренироваться.",
+      solution:
+        "Next.js 16 App Router, React 19 и TypeScript strict: публичные страницы на ISR/SSG (главная, темы, 80 страниц вопросов), каталог с фильтрами в URL и Suspense streaming, страница вопроса с Markdown-ответом и JSON-LD QAPage. Персональные действия вынесены в клиентскую панель и Server Actions поверх Auth.js v5 (Credentials + JWT), PostgreSQL и Drizzle ORM; формы валидируются общими Zod-схемами. Mock-тренажёр ведёт таймер, показывает ответ и сохраняет самооценку в историю; редактор с ролями управляет вопросами и темами, а изменения ревалидируют публичные страницы.",
+      result:
+        "Работает на interview.acollit.ru: Vercel + Neon PostgreSQL, домен через CNAME с автоматическим SSL. 10 тем и 80 вопросов (30 junior / 30 middle / 20 senior), sitemap на 93 URL, 54 unit-теста и 23 e2e-сценария Playwright в GitHub Actions; живой смоук — 39 HTTP-проверок и 25 браузерных шагов без ошибок в консоли.",
+      highlights: [
+        "80 вопросов по 10 темам: короткий и развёрнутый Markdown-ответ, теги, источники, уровень Junior / Middle / Senior",
+        "ISR/SSG для публичного контента: 80 страниц вопросов, canonical, Open Graph и JSON-LD QAPage, sitemap и robots",
+        "Каталог /questions: поиск, фильтры по теме и уровню, пагинация в URL, streaming через Suspense",
+        "Личный кабинет: оценки «Знаю / Повторить / Не знаю», заметки, избранное и прогресс по темам",
+        "Mock-интервью: выбор темы, уровня и длины, таймер, показ ответа, самооценка, процент и история тренировок",
+        "Auth.js v5 + Drizzle ORM + PostgreSQL: роли user / editor / admin, проверка прав в каждом Server Action, Zod-валидация",
+        "Админка редактора: CRUD вопросов и тем, черновики и публикация с ревалидацией публичных страниц",
+        "Демо-аккаунт с детерминированными данными и сбросом, Docker Compose для локального PostgreSQL, CI и e2e на Playwright",
+      ],
+    },
   },
 
   // --- Коммерческие проекты (клиентские сайты и магазины из резюме) ---
