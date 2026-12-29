@@ -179,11 +179,56 @@ export const projects: Project[] = [
       ],
     },
   },
+  {
+    slug: "pulse",
+    index: "04",
+    title: "Пульс — мониторинг доступности и Core Web Vitals",
+    kind: "SSR · Next.js + PostgreSQL",
+    status: "ready",
+    category: "pet",
+    featured: true,
+    tagline:
+      "Сервис мониторинга: проверяет сайты по расписанию, ведёт историю отклика и инцидентов, измеряет Core Web Vitals, присылает алерты в Telegram и публикует статус-страницы.",
+    stack: [
+      "Next.js 16 (App Router)",
+      "React 19",
+      "TypeScript",
+      "Auth.js",
+      "Drizzle ORM",
+      "PostgreSQL",
+      "Server Actions",
+      "Zod",
+      "React Hook Form",
+      "Tailwind CSS 4",
+      "undici",
+      "Vitest",
+      "Playwright",
+    ],
+    links: { demo: "https://pulse.acollit.ru/", code: `${GITHUB}/pulse` },
+    caseStudy: {
+      problem:
+        "Сайт может отвечать с ошибкой или быть недоступен, а узнать об этом получается от пользователей. Отдельная задача — замечать деградацию Core Web Vitals до того, как она скажется на трафике. Нужен сервис, который сам проверяет сайты по расписанию, хранит историю, открывает инциденты и присылает уведомления.",
+      solution:
+        "Next.js 16 App Router, React 19 и TypeScript strict; Auth.js v5 (Credentials + JWT), PostgreSQL и Drizzle ORM, Server Actions с проверкой владельца и лимитом реальных мониторов. Проверки идут через undici с повторной DNS-проверкой и прибитым к проверенному IP соединением: разрешены только http/https, локальные, приватные и зарезервированные адреса заблокированы, редиректы ограничены, ключевое слово ищется в первых 512 КБ ответа. Машина состояний pending / up / degraded / down открывает инцидент после порога сбоев и закрывает его при восстановлении; частичный уникальный индекс не даёт держать два активных инцидента. Уведомления в Telegram приходят после одноразовой привязки чата по коду и deep-link, доставки логируются. Core Web Vitals измеряются через mobile PageSpeed Insights API и показываются в карточке монитора, а публичные статус-страницы и демо-аккаунт с детерминированными данными дают посмотреть продукт без регистрации.",
+      result:
+        "Работает на pulse.acollit.ru: Vercel + Neon PostgreSQL, домен через CNAME с автоматическим SSL, расписание — GitHub Actions (проверки каждые 5 минут, Core Web Vitals каждые 30 минут). В репозитории 137 unit/компонентных тестов и 16 e2e-сценариев Playwright; CI прогоняет lint, typecheck, тесты, миграции, сборку и e2e. Живая проверка: /api/health отвечает 200 при доступной БД, cron-эндпоинты без секрета возвращают 401, с секретом — 200.",
+      highlights: [
+        "HTTP-проверки: таймаут, редиректы до 5, ключевое слово в теле, статус и время отклика; порог сбоев и плавные переходы up / degraded / down",
+        "Защита от SSRF: только http/https, блокировка localhost и приватных IPv4/IPv6, повторная DNS-проверка и pinned lookup перед запросом",
+        "Инциденты: один активный на монитор (частичный уникальный индекс), автозакрытие при восстановлении, история без дублей",
+        "Алерты в Telegram: привязка чата по одноразовому коду и deep-link, webhook с проверкой секрета, down и recovery без повторов",
+        "Core Web Vitals: mobile PageSpeed Insights (LCP, CLS, INP, TBT, TTFB), ручной замер и плановые проверки с учётом квоты API",
+        "Публичные статус-страницы /status и /status/[slug], SEO-метаданные, Open Graph, sitemap и robots",
+        "Безопасность: Auth.js v5 (Credentials + JWT), bcryptjs, Zod-валидация, проверка владельца в каждом Server Action, read-only демо-аккаунт",
+        "Детерминированный демо-сид с историей проверок, инцидентами и CWV, Docker Compose для локального PostgreSQL, GitHub Actions CI и cron",
+      ],
+    },
+  },
 
   // --- Коммерческие проекты (клиентские сайты и магазины из резюме) ---
   {
     slug: "stroim-vmeste",
-    index: "04",
+    index: "05",
     title: "Строим вместе — интернет-магазин стройматериалов",
     kind: "E-commerce · WooCommerce",
     status: "ready",
@@ -196,7 +241,7 @@ export const projects: Project[] = [
   },
   {
     slug: "zoo-mir",
-    index: "05",
+    index: "06",
     title: "ПродКонтрактИнвест — корма для животных",
     kind: "Корпоративный сайт · Gulp",
     status: "ready",
@@ -208,7 +253,7 @@ export const projects: Project[] = [
   },
   {
     slug: "penowood-house",
-    index: "06",
+    index: "07",
     title: "Пеновская деревообрабатывающая фабрика",
     kind: "Корпоративный сайт · Gulp",
     status: "ready",
@@ -220,7 +265,7 @@ export const projects: Project[] = [
   },
   {
     slug: "minoksidil",
-    index: "07",
+    index: "08",
     title: "Minoxidillum — сайт бренда",
     kind: "Сайт бренда · Gulp / WordPress",
     status: "ready",
@@ -232,7 +277,7 @@ export const projects: Project[] = [
   },
   {
     slug: "lider-plus",
-    index: "08",
+    index: "09",
     title: "Лидер Плюс — лендинг",
     kind: "Лендинг · Gulp",
     status: "ready",
@@ -244,7 +289,7 @@ export const projects: Project[] = [
   },
   {
     slug: "labgors",
-    index: "09",
+    index: "10",
     title: "Лаборатория Городской Среды",
     kind: "Корпоративный сайт · WordPress",
     status: "ready",
@@ -256,7 +301,7 @@ export const projects: Project[] = [
   },
   {
     slug: "sozar",
-    index: "10",
+    index: "11",
     title: "СОЗАР — Союз зоопарков и аквариумов России",
     kind: "Многостраничный сайт · WordPress",
     status: "ready",
@@ -269,7 +314,7 @@ export const projects: Project[] = [
   },
   {
     slug: "polirotang",
-    index: "11",
+    index: "12",
     title: "Полиротанг — сайт и интернет-магазин",
     kind: "E-commerce · OpenCart",
     status: "ready",
@@ -282,7 +327,7 @@ export const projects: Project[] = [
   },
   {
     slug: "avrora-it",
-    index: "12",
+    index: "13",
     title: "Аврора-ИТ — лендинг ЛИМС «Луч»",
     kind: "Лендинг · Gulp",
     status: "ready",
@@ -296,7 +341,7 @@ export const projects: Project[] = [
   // --- Учебные проекты (практика вёрстки и JavaScript, демо на GitHub Pages) ---
   {
     slug: "todo-app",
-    index: "13",
+    index: "14",
     title: "Todo App",
     kind: "Учебный проект · JavaScript",
     status: "ready",
@@ -307,7 +352,7 @@ export const projects: Project[] = [
   },
   {
     slug: "age-calculator",
-    index: "14",
+    index: "15",
     title: "Калькулятор возраста",
     kind: "Учебный проект · JavaScript",
     status: "ready",
@@ -318,7 +363,7 @@ export const projects: Project[] = [
   },
   {
     slug: "rogoschool-landing",
-    index: "15",
+    index: "16",
     title: "Rogo School — лендинг",
     kind: "Учебный лендинг · HTML / SCSS",
     status: "ready",
@@ -329,7 +374,7 @@ export const projects: Project[] = [
   },
   {
     slug: "mntn-landing",
-    index: "16",
+    index: "17",
     title: "MNTN — лендинг",
     kind: "Учебный лендинг · HTML / SCSS",
     status: "ready",
@@ -340,7 +385,7 @@ export const projects: Project[] = [
   },
   {
     slug: "go-surf",
-    index: "17",
+    index: "18",
     title: "Go Surf — лендинг",
     kind: "Учебный лендинг · HTML / SCSS",
     status: "ready",
@@ -351,7 +396,7 @@ export const projects: Project[] = [
   },
   {
     slug: "vds",
-    index: "18",
+    index: "19",
     title: "VDS — сайт автошколы",
     kind: "Учебный проект · HTML / JS",
     status: "ready",
@@ -362,7 +407,7 @@ export const projects: Project[] = [
   },
   {
     slug: "wawe-landing",
-    index: "19",
+    index: "20",
     title: "Wawe — лендинг",
     kind: "Учебный лендинг · HTML / SCSS",
     status: "ready",
@@ -373,7 +418,7 @@ export const projects: Project[] = [
   },
   {
     slug: "artbit",
-    index: "20",
+    index: "21",
     title: "ArtBit — лендинг",
     kind: "Учебный лендинг · HTML / SCSS",
     status: "ready",
